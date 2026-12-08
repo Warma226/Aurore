@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurore · Administration</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0c;--p:#141418;--p2:#1c1c21;--ink:#f5f5f7;--mut:#a1a1aa;--acc:#e5193b;--ok:#4ade80;--edge:rgba(255,255,255,.1);--disp:'Bebas Neue',Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'DM Sans',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--p);border-right:1px solid var(--edge);padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{font:400 30px/1 var(--disp);color:var(--acc);padding:0 10px 4px}
+.logo small{display:block;font:500 12px 'DM Sans',sans-serif;color:var(--mut)}
+.side a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#d4d4d8;text-decoration:none;min-height:42px}
+.side a:hover{background:var(--p2)}
+.side a[aria-current=page]{background:var(--p2);color:#fff;font-weight:700;box-shadow:inset 3px 0 0 var(--acc)}
+.side .sp{flex:1}
+.pub{margin:8px 4px 0;padding:12px;border-radius:10px;background:var(--p2);font-size:13px;color:var(--mut)}
+.pub b{color:#fff;display:block;font-size:14px}
+main{padding:28px clamp(16px,3vw,40px) 80px;max-width:1200px}
+h1{font:400 44px/1 var(--disp);margin:0 0 6px;letter-spacing:.01em}
+.sub{color:var(--mut);margin:0 0 22px}
+.btn{min-height:42px;padding:0 16px;border-radius:8px;border:1px solid var(--edge);background:var(--p2);display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.btn:hover{background:#26262c}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.1)}
+.btn.dg{color:#fca5a5}
+.btn:disabled{opacity:.5;cursor:default}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.card{background:var(--p);border:1px solid var(--edge);border-radius:12px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi b{display:block;font:400 48px/1 var(--disp)}
+.kpi span{color:var(--mut)}
+input[type=text],input[type=url],input[type=number],input[type=password],select,textarea{width:100%;min-height:44px;padding:10px 12px;border-radius:8px;border:1px solid #3f3f46;background:var(--bg);font-size:16px}
+textarea{min-height:96px;resize:vertical}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--mut)}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fg .full{grid-column:1/-1}
+@media(max-width:700px){.fg{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:flex;align-items:center;gap:8px;font-weight:500;background:var(--bg);border:1px solid #3f3f46;border-radius:99px;padding:6px 12px;min-height:40px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--edge);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td .t{font-weight:700}
+td small{color:var(--mut)}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:var(--p2);margin:2px 4px 2px 0}
+.tag.off{background:#3f1d1d;color:#fca5a5}
+.ok{color:var(--ok)}
+.scroll{overflow-x:auto}
+.mv{display:flex;gap:4px}
+.mv button{width:36px;height:36px;border-radius:6px;border:1px solid var(--edge);background:var(--bg)}
+.list{display:grid;gap:8px}
+.li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--p);border:1px solid var(--edge);border-radius:10px}
+.li .n{font:400 28px/1 var(--disp);color:var(--mut);width:32px;text-align:center}
+.li .grow{flex:1}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:20}
+.drawer.open{display:block}
+.drawer .pn{position:absolute;right:0;top:0;bottom:0;width:min(640px,100%);background:var(--p);border-left:1px solid var(--edge);overflow:auto;padding:24px}
+.drawer h2{font:400 34px/1 var(--disp);margin:0 0 16px}
+.err{color:#fca5a5;min-height:1.4em;margin:8px 0 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0a0a0c;padding:10px 18px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40}
+.toast.on{opacity:1}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login .card{max-width:560px;width:100%}
+.login ol{padding-left:20px;color:#d4d4d8}
+.login li{margin-bottom:6px}
+code{background:var(--p2);padding:1px 6px;border-radius:4px;font-size:13px;overflow-wrap:anywhere}
+.sw{width:44px;height:44px;border-radius:8px;border:1px solid var(--edge);padding:0}
+.preview{border-radius:12px;overflow:hidden;border:1px solid var(--edge);height:70vh}
+.preview iframe{width:100%;height:100%;border:0;background:#000}
+@media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap}.side .sp,.pub{display:none}.logo{width:100%}}
+</style>
+</head>
+<body>
+<section class="login" id="login" hidden>
+ <div class="card">
+  <div style="font:400 44px/1 var(--disp);color:var(--acc)">AURORE <span style="color:#fff">ADMIN</span></div>
+  <p class="sub" style="margin-top:8px">Les modifications sont enregistrées directement dans votre dépôt GitHub. Le site se met à jour une minute après chaque publication.</p>
+  <h3 style="margin:0 0 8px">Créer votre clé (une seule fois)</h3>
+  <ol>
+   <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--acc)">github.com/settings/personal-access-tokens/new</a></li>
+   <li>Nom : <code>Aurore admin</code>, expiration au choix.</li>
+   <li>Repository access : <b>Only select repositories</b>, puis choisissez <b id="repoName">Aurore</b>.</li>
+   <li>Permissions, Repository permissions, <b>Contents</b> : <b>Read and write</b>.</li>
+   <li>Cliquez sur <b>Generate token</b> et copiez la clé (elle commence par <code>github_pat_</code>).</li>
+  </ol>
+  <form id="lf" style="display:grid;gap:12px;margin-top:16px">
+   <label>Clé GitHub<input type="password" id="tok" autocomplete="off" placeholder="github_pat_…"></label>
+   <label>Dépôt <small>propriétaire/nom</small><input type="text" id="repo" placeholder="warma226/Aurore"></label>
+   <button class="btn pri" style="justify-self:start">Se connecter</button>
+   <p class="err" id="lerr"></p>
+  </form>
+  <p class="sub" style="font-size:13px;margin:8px 0 0">La clé reste uniquement dans ce navigateur. Sans elle, personne ne peut modifier le site.</p>
+ </div>
+</section>
+
+<div class="app" id="app" hidden>
+ <nav class="side" aria-label="Administration">
+  <div class="logo">AURORE<small>Administration</small></div>
+  <a href="#tableau">Tableau de bord</a>
+  <a href="#catalogue">Catalogue</a>
+  <a href="#categories">Catégories</a>
+  <a href="#une">À la une et Top 10</a>
+  <a href="#direct">En direct</a>
+  <a href="#telegram">Telegram</a>
+  <a href="#apparence">Apparence</a>
+  <a href="#apercu">Aperçu</a>
+  <span class="sp"></span>
+  <div class="pub" id="pubBox"><b id="pubS">Tout est publié</b><span id="pubD"></span><div style="display:grid;gap:6px;margin-top:10px"><button class="btn pri" id="publish" disabled>Publier sur le site</button><button class="btn" id="discard" hidden>Annuler les modifications</button></div></div>
+  <a href="#" id="logout" style="color:var(--mut)">Se déconnecter</a>
+ </nav>
+ <main id="main"></main>
+</div>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true"><div class="pn" id="pn"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{v===undefined?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const PATH='docs/catalog.json';
+let A=st.get('aurore.admin',{}),C=null,SHA=null,PUB='';
+const guessRepo=()=>{const h=location.hostname.match(/^([\w-]+)\.github\.io$/);const p=location.pathname.split('/').filter(Boolean)[0];return h&&p?`${h[1]}/${p}`:''};
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+const slug=t=>String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'titre';
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(r)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,'')),c=>c.charCodeAt(0)));
+
+/* ---------- GitHub ---------- */
+async function gh(method,body){const r=await fetch(`https://api.github.com/repos/${A.repo}/contents/${PATH}`+(method==='GET'?`?t=${Date.now()}`:''),{method,headers:{Authorization:'Bearer '+A.tok,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const m=r.status===401?'Clé refusée : vérifiez-la ou créez-en une nouvelle.':r.status===403?'Cette clé n’a pas le droit d’écrire : permission Contents en Read and write.':r.status===404?'Dépôt ou fichier introuvable : vérifiez le nom du dépôt.':r.status===409?'Le fichier a changé entre-temps : rechargez la page.':(j.message||'Erreur '+r.status);throw new Error(m)}return j}
+async function pull(){const j=await gh('GET');SHA=j.sha;PUB=b64d(j.content);const draft=st.get('aurore.draft');C=draft&&draft.base===SHA?draft.data:JSON.parse(PUB);dirty()}
+function dirty(){const d=JSON.stringify(C)!==JSON.stringify(JSON.parse(PUB));st.set('aurore.draft',d?{base:SHA,data:C}:undefined);
+ $('pubS').textContent=d?'Modifications non publiées':'Tout est publié';$('pubS').style.color=d?'#fbbf24':'';$('pubD').textContent=d?'Les visiteurs voient encore l’ancienne version.':'';$('publish').disabled=!d;$('discard').hidden=!d}
+const ch=()=>{dirty();};
+$('publish').onclick=async()=>{const b=$('publish');b.disabled=true;b.textContent='Publication…';
+ try{const j=await gh('PUT',{message:'Admin Aurore : mise à jour du catalogue',content:b64e(JSON.stringify(C,null,1)+'\n'),sha:SHA});SHA=j.content.sha;PUB=JSON.stringify(C);st.set('aurore.draft',undefined);dirty();toast('Publié. Le site se met à jour d’ici une minute.')}
+ catch(e){toast(e.message);b.disabled=false}b.textContent='Publier sur le site'};
+$('discard').onclick=()=>{C=JSON.parse(PUB);dirty();route();toast('Modifications annulées')};
+
+/* ---------- connexion ---------- */
+$('repo').value=A.repo||guessRepo();$('repoName').textContent=($('repo').value.split('/')[1])||'Aurore';
+$('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';A={tok:$('tok').value.trim(),repo:$('repo').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/$/,'')};
+ if(!A.tok||!/^[\w.-]+\/[\w.-]+$/.test(A.repo)){$('lerr').textContent='Renseignez la clé et le dépôt (exemple : warma226/Aurore).';return}
+ try{await pull();st.set('aurore.admin',A);start()}catch(er){$('lerr').textContent=er.message}};
+$('logout').onclick=e=>{e.preventDefault();st.set('aurore.admin',undefined);location.reload()};
+function start(){$('login').hidden=true;$('app').hidden=false;route()}
+
+/* ---------- pages ---------- */
+addEventListener('hashchange',route);
+function route(){const h=location.hash.slice(1)||'tableau';document.querySelectorAll('.side a[href^="#"]').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
+ ({tableau,catalogue,categories,une,direct,telegram,apparence,apercu}[h]||tableau)()}
+const M=h=>{$('main').innerHTML=h};
+const catName=id=>(C.categories.find(c=>c.id===id)||{}).nom||id;
+
+function tableau(){const vis=C.titres.filter(t=>!t.masque).length;
+ M(`<h1>Tableau de bord</h1><p class="sub">${esc(C.site?.nom||'Aurore')} · <a href="./" target="_blank" rel="noopener" style="color:var(--acc)">voir le site public</a></p>
+ <div class="kpis"><div class="card kpi"><b>${vis}</b><span>titres visibles</span></div><div class="card kpi"><b>${C.titres.length-vis}</b><span>titres masqués</span></div><div class="card kpi"><b>${C.categories.length}</b><span>catégories</span></div><div class="card kpi"><b>${C.direct.filter(d=>d.actif).length}</b><span>chaînes en direct</span></div><div class="card kpi"><b>${(C.telegram||[]).length}</b><span>vidéos Telegram</span></div></div>
+ <div class="card"><h3 style="margin-top:0">Raccourcis</h3><div class="bar"><button class="btn pri" id="qa">+ Ajouter un film</button><a class="btn" href="#direct">+ Ajouter une chaîne en direct</a><a class="btn" href="#une">Changer la une</a><a class="btn" href="#apparence">Couleur et nom</a></div>
+ <p class="sub" style="margin:0">Chaque modification est d’abord un brouillon. Cliquez sur <b>Publier sur le site</b> (menu de gauche) pour la mettre en ligne.</p></div>`);
+ $('qa').onclick=()=>editTitle(null)}
+
+let filt='';
+function catalogue(){
+ M(`<h1>Catalogue</h1><p class="sub">${C.titres.length} titres. Ajoutez un film en collant son lien Internet Archive : titre, année et résumé sont remplis automatiquement.</p>
+ <div class="bar"><button class="btn pri" id="add">+ Ajouter un film</button><input type="text" id="f" placeholder="Filtrer…" value="${esc(filt)}" style="max-width:280px" aria-label="Filtrer"></div>
+ <div class="card scroll"><table><thead><tr><th>Titre</th><th>Catégories</th><th>Âge</th><th>Statut</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>`);
+ const draw=()=>{const q=filt.toLowerCase();$('tb').innerHTML=C.titres.filter(t=>!q||(t.titre+' '+t.original+' '+t.realisation).toLowerCase().includes(q)).map(t=>`<tr><td><span class="t">${esc(t.titre)}</span><br><small>${esc([t.annee,t.realisation,t.licence].filter(Boolean).join(' · '))}</small></td><td>${(t.cat||[]).map(c=>`<span class="tag">${esc(catName(c))}</span>`).join('')}</td><td>${esc(t.age)}</td><td>${t.masque?'<span class="tag off">Masqué</span>':'<span class="ok">Visible</span>'}</td><td style="white-space:nowrap"><button class="btn" data-e="${esc(t.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="5">Aucun titre.</td></tr>'};
+ draw();$('f').oninput=e=>{filt=e.target.value;draw()};$('add').onclick=()=>editTitle(null);
+ $('tb').onclick=e=>{const b=e.target.closest('[data-e]');if(b)editTitle(C.titres.find(t=>t.id===b.dataset.e))}}
+
+function drawer(h){$('pn').innerHTML=h;$('drawer').classList.add('open');setTimeout(()=>$('pn').querySelector('input,textarea,select')?.focus(),50)}
+function closeDrawer(){$('drawer').classList.remove('open')}
+$('drawer').onclick=e=>{if(e.target===$('drawer'))closeDrawer()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+
+function editTitle(t){const isNew=!t;t=t||{id:'',titre:'',original:'',annee:'',duree:'',age:'Tous',cat:[],resume:'',realisation:'',avec:'',q:'',ia:'',licence:'Domaine public',masque:false};
+ drawer(`<h2>${isNew?'Ajouter un film':'Modifier'}</h2>
+ <div class="fg">
+  <label class="full">Lien Internet Archive <small>exemple : https://archive.org/details/identifiant</small><div style="display:flex;gap:8px"><input type="url" id="iaL" value="${t.ia?'https://archive.org/details/'+esc(t.ia):''}" placeholder="https://archive.org/details/…"><button class="btn" id="fill" type="button">Remplir</button></div></label>
+  <label class="full">Titre affiché<input type="text" id="e_titre" value="${esc(t.titre)}"></label>
+  <label>Titre original<input type="text" id="e_original" value="${esc(t.original)}"></label>
+  <label>Année<input type="number" id="e_annee" value="${esc(t.annee)}" min="1880" max="2100"></label>
+  <label>Durée (minutes)<input type="number" id="e_duree" value="${esc(t.duree)}" min="1"></label>
+  <label>Âge conseillé<select id="e_age">${['Tous','12+','16+','18+'].map(a=>`<option${a===t.age?' selected':''}>${a}</option>`).join('')}</select></label>
+  <label>Licence<select id="e_licence">${['Domaine public','CC BY','CC BY-SA','Autorisé par l’auteur'].map(a=>`<option${a===t.licence?' selected':''}>${a}</option>`).join('')}</select></label>
+  <label>Réalisation<input type="text" id="e_realisation" value="${esc(t.realisation)}"></label>
+  <label class="full">Avec<input type="text" id="e_avec" value="${esc(t.avec)}"></label>
+  <label class="full">Résumé<textarea id="e_resume">${esc(t.resume)}</textarea></label>
+  <div class="full"><b style="font-size:14px">Catégories</b><div class="chk" style="margin-top:6px">${C.categories.map(c=>`<label><input type="checkbox" value="${esc(c.id)}"${(t.cat||[]).includes(c.id)?' checked':''}> ${esc(c.nom)}</label>`).join('')}</div></div>
+  <label class="full" style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="e_masque"${t.masque?' checked':''}> Masquer ce titre du site</label>
+ </div>
+ <p class="err" id="eerr"></p>
+ <div class="bar" style="margin-top:8px"><button class="btn pri" id="sv">${isNew?'Ajouter':'Enregistrer'}</button><button class="btn" id="cn">Annuler</button>${isNew?'':'<span style="flex:1"></span><button class="btn dg" id="del">Supprimer</button>'}</div>
+ <p class="sub" style="font-size:13px">N’ajoutez que des films libres de droits ou dont vous avez l’autorisation de diffusion.</p>`);
+ const idOf=v=>(String(v).match(/archive\.org\/(?:details|embed|download)\/([\w.-]+)/)||[])[1]||(/^[\w.-]+$/.test(v)?v:'');
+ $('fill').onclick=async()=>{const id=idOf($('iaL').value.trim());if(!id){$('eerr').textContent='Lien Internet Archive non reconnu.';return}$('eerr').textContent='Lecture de la fiche…';
+  try{const j=await(await fetch(`https://archive.org/metadata/${id}`)).json();const m=j.metadata||{};if(!m.identifier)throw 0;
+   const txt=v=>{const d=document.createElement('div');d.innerHTML=Array.isArray(v)?v.join(' '):String(v||'');return d.textContent.replace(/\s+/g,' ').trim()};
+   if(!$('e_titre').value)$('e_titre').value=txt(m.title).slice(0,90);if(!$('e_annee').value){const y=String(m.year||m.date||'').slice(0,4);if(/^\d{4}$/.test(y))$('e_annee').value=y}
+   if(!$('e_resume').value)$('e_resume').value=txt(m.description).slice(0,500);if(!$('e_realisation').value&&m.director)$('e_realisation').value=txt(m.director);
+   const f=(j.files||[]).find(f=>/\.mp4$/i.test(f.name||'')&&f.length);if(f&&!$('e_duree').value)$('e_duree').value=Math.round((+f.length||0)/60)||'';
+   const lic=String(m.licenseurl||'');if(/publicdomain/.test(lic))$('e_licence').value='Domaine public';else if(/by-sa/.test(lic))$('e_licence').value='CC BY-SA';else if(/\/by\//.test(lic))$('e_licence').value='CC BY';
+   $('eerr').textContent=(j.files||[]).some(f=>/\.mp4$/i.test(f.name||''))?'':'Attention : cette fiche ne contient pas de vidéo MP4 lisible.'}
+  catch(e){$('eerr').textContent='Fiche introuvable sur Internet Archive.'}};
+ $('cn').onclick=closeDrawer;
+ if(!isNew)$('del').onclick=()=>{if($('del').dataset.c){C.titres=C.titres.filter(x=>x!==t);C.une=C.une.filter(i=>i!==t.id);C.top10=C.top10.filter(i=>i!==t.id);ch();closeDrawer();route();toast('Titre supprimé (brouillon)')}else{$('del').dataset.c=1;$('del').textContent='Confirmer la suppression'}};
+ $('sv').onclick=()=>{const v=k=>$('e_'+k).value.trim();if(!v('titre')){$('eerr').textContent='Le titre est obligatoire.';return}
+  const ia=idOf($('iaL').value.trim());if(isNew&&!ia){$('eerr').textContent='Collez le lien Internet Archive du film.';return}
+  Object.assign(t,{titre:v('titre'),original:v('original'),annee:+v('annee')||'',duree:+v('duree')||'',age:v('age'),licence:v('licence'),realisation:v('realisation'),avec:v('avec'),resume:v('resume'),masque:$('e_masque').checked,cat:[...$('pn').querySelectorAll('.chk input:checked')].map(i=>i.value)});
+  if(ia&&ia!==t.ia){t.ia=ia;t.q=''}
+  if(isNew){let id=slug(t.titre),n=2;while(C.titres.some(x=>x.id===id))id=slug(t.titre)+'-'+n++;t.id=id;C.titres.unshift(t)}
+  ch();closeDrawer();route();toast(isNew?'Film ajouté (brouillon)':'Enregistré (brouillon)')}}
+
+function categories(){
+ M(`<h1>Catégories</h1><p class="sub">L’ordre ici est celui des rangées de l’accueil et du menu.</p><div class="bar"><input type="text" id="nc" placeholder="Nom de la nouvelle catégorie" style="max-width:320px" aria-label="Nouvelle catégorie"><button class="btn pri" id="ac">Ajouter</button></div><div class="list" id="cl"></div>`);
+ const draw=()=>{$('cl').innerHTML=C.categories.map((c,i)=>`<div class="li"><span class="n">${i+1}</span><div class="grow"><input type="text" value="${esc(c.nom)}" data-r="${i}" aria-label="Nom"><small style="color:var(--mut)">${C.titres.filter(t=>(t.cat||[]).includes(c.id)).length} titres</small></div><label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" data-h="${i}"${c.accueil?' checked':''}> Accueil</label><div class="mv"><button data-u="${i}" aria-label="Monter">↑</button><button data-d="${i}" aria-label="Descendre">↓</button><button data-x="${i}" aria-label="Supprimer">✕</button></div></div>`).join('')};
+ draw();
+ $('ac').onclick=()=>{const n=$('nc').value.trim();if(!n)return;let id=slug(n);if(C.categories.some(c=>c.id===id))id+='-2';C.categories.push({id,nom:n,accueil:true});$('nc').value='';ch();draw()};
+ $('cl').oninput=e=>{const i=e.target.dataset.r;if(i!==undefined){C.categories[i].nom=e.target.value;ch()}};
+ $('cl').onchange=e=>{const i=e.target.dataset.h;if(i!==undefined){C.categories[i].accueil=e.target.checked;ch()}};
+ $('cl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=C.categories;
+  if(b.dataset.u>0){const i=+b.dataset.u;[a[i-1],a[i]]=[a[i],a[i-1]]}else if(b.dataset.d!==undefined&&+b.dataset.d<a.length-1){const i=+b.dataset.d;[a[i+1],a[i]]=[a[i],a[i+1]]}
+  else if(b.dataset.x!==undefined){const c=a[+b.dataset.x];if(!b.dataset.c){b.dataset.c=1;b.textContent='?';b.title='Cliquez encore pour supprimer';return}a.splice(+b.dataset.x,1);C.titres.forEach(t=>t.cat=(t.cat||[]).filter(x=>x!==c.id))}
+  ch();draw()}}
+
+function une(){
+ const pickList=(key,max,label)=>`<div class="card" style="margin-bottom:18px"><h3 style="margin-top:0">${label}</h3><div class="list" id="l-${key}"></div><div class="bar" style="margin-top:12px"><select id="s-${key}" style="max-width:360px" aria-label="Titre à ajouter"><option value="">Choisir un titre…</option>${C.titres.filter(t=>!t.masque).map(t=>`<option value="${esc(t.id)}">${esc(t.titre)}</option>`).join('')}</select><button class="btn" data-add="${key}" data-max="${max}">Ajouter</button></div></div>`;
+ M(`<h1>À la une et Top 10</h1><p class="sub">Le grand bandeau de l’accueil fait défiler les titres « À la une ».</p>${pickList('une',8,'À la une (8 maximum)')}${pickList('top10',10,'Top 10')}`);
+ const draw=k=>{$('l-'+k).innerHTML=(C[k]||[]).map((id,i)=>{const t=C.titres.find(x=>x.id===id);return t?`<div class="li"><span class="n">${i+1}</span><span class="grow">${esc(t.titre)}</span><div class="mv"><button data-k="${k}" data-u="${i}" aria-label="Monter">↑</button><button data-k="${k}" data-d="${i}" aria-label="Descendre">↓</button><button data-k="${k}" data-x="${i}" aria-label="Retirer">✕</button></div></div>`:''}).join('')||'<p class="sub" style="margin:0">Aucun titre.</p>'};
+ draw('une');draw('top10');
+ $('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.add){const k=b.dataset.add,v=$('s-'+k).value;C[k]=C[k]||[];if(!v||C[k].includes(v))return;if(C[k].length>=+b.dataset.max){toast('Maximum atteint');return}C[k].push(v);ch();draw(k);return}
+  const k=b.dataset.k;if(!k)return;const a=C[k];
+  if(b.dataset.u>0){const i=+b.dataset.u;[a[i-1],a[i]]=[a[i],a[i-1]]}else if(b.dataset.d!==undefined&&+b.dataset.d<a.length-1){const i=+b.dataset.d;[a[i+1],a[i]]=[a[i],a[i+1]]}else if(b.dataset.x!==undefined)a.splice(+b.dataset.x,1);
+  ch();draw(k)}}
+
+function direct(){
+ M(`<h1>En direct</h1><p class="sub">Chaînes qui diffusent officiellement leur direct sur YouTube. L’identifiant de chaîne commence par <code>UC</code> : sur YouTube, ouvrez la chaîne, puis « À propos », « Partager la chaîne », « Copier l’ID de la chaîne ».</p>
+ <div class="card" style="margin-bottom:18px"><div class="fg"><label>Nom<input type="text" id="dn" placeholder="France 24"></label><label>Identifiant de chaîne YouTube<input type="text" id="dy" placeholder="UC…"></label><label class="full">Description<input type="text" id="dd" placeholder="Information internationale, en français"></label></div><div class="bar" style="margin-top:12px"><button class="btn pri" id="da">Ajouter la chaîne</button><span class="err" id="derr"></span></div></div>
+ <div class="list" id="dl"></div><p class="sub" style="margin-top:14px;font-size:13px">N’ajoutez que des chaînes qui diffusent elles-mêmes leur direct.</p>`);
+ const draw=()=>{$('dl').innerHTML=C.direct.map((d,i)=>`<div class="li"><span class="n">${i+1}</span><div class="grow"><b>${esc(d.nom)}</b><br><small style="color:var(--mut)">${esc(d.description||'')} · <code>${esc(d.youtube)}</code></small></div><label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" data-a="${i}"${d.actif?' checked':''}> Active</label><div class="mv"><button data-u="${i}" aria-label="Monter">↑</button><button data-d="${i}" aria-label="Descendre">↓</button><button data-x="${i}" aria-label="Supprimer">✕</button></div></div>`).join('')||'<p class="sub">Aucune chaîne.</p>'};
+ draw();
+ $('da').onclick=()=>{const n=$('dn').value.trim(),y=$('dy').value.trim().replace(/.*channel\//,'');if(!n||!/^UC[\w-]{22}$/.test(y)){$('derr').textContent='Nom obligatoire, et identifiant au format UC suivi de 22 caractères.';return}
+  C.direct.push({id:slug(n)+'-'+Date.now().toString(36).slice(-3),nom:n,youtube:y,description:$('dd').value.trim(),actif:true});['dn','dy','dd'].forEach(i=>$(i).value='');$('derr').textContent='';ch();draw()};
+ $('dl').onchange=e=>{const i=e.target.dataset.a;if(i!==undefined){C.direct[i].actif=e.target.checked;ch()}};
+ $('dl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=C.direct;
+  if(b.dataset.u>0){const i=+b.dataset.u;[a[i-1],a[i]]=[a[i],a[i-1]]}else if(b.dataset.d!==undefined&&+b.dataset.d<a.length-1){const i=+b.dataset.d;[a[i+1],a[i]]=[a[i],a[i+1]]}else if(b.dataset.x!==undefined)a.splice(+b.dataset.x,1);
+  ch();draw()}}
+
+function telegram(){C.telegram=C.telegram||[];
+ M(`<h1>Telegram</h1><p class="sub">Vidéos de vos chaînes Telegram <b>publiques</b>. Dans Telegram, faites un clic droit sur le message vidéo, puis « Copier le lien ».</p>
+ <div class="card" style="margin-bottom:18px"><div class="fg"><label class="full">Lien du message<input type="url" id="tl" placeholder="https://t.me/ma_chaine/12"></label><label>Titre<input type="text" id="tt"></label><label>Catégorie<select id="tc"><option value="telegram">Ma chaîne Telegram</option>${C.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('')}</select></label><label class="full">Description<input type="text" id="td"></label></div><div class="bar" style="margin-top:12px"><button class="btn pri" id="ta">Ajouter la vidéo</button><span class="err" id="terr"></span></div></div>
+ <div class="list" id="tlist"></div><p class="sub" style="margin-top:14px;font-size:13px">Uniquement vos propres chaînes ou des contenus que vous avez le droit de diffuser.</p>`);
+ const draw=()=>{$('tlist').innerHTML=C.telegram.map((v,i)=>`<div class="li"><span class="n">${i+1}</span><div class="grow"><b>${esc(v.titre)}</b><br><small style="color:var(--mut)">${esc(v.lien)} · ${esc(v.cat==='telegram'?'Ma chaîne Telegram':catName(v.cat))}</small></div><div class="mv"><button data-u="${i}" aria-label="Monter">↑</button><button data-d="${i}" aria-label="Descendre">↓</button><button data-x="${i}" aria-label="Supprimer">✕</button></div></div>`).join('')||'<p class="sub">Aucune vidéo.</p>'};
+ draw();
+ $('ta').onclick=()=>{const l=$('tl').value.trim();if(!/t\.me\/(?:s\/)?[A-Za-z]\w{3,}\/\d+/.test(l)){$('terr').textContent='Lien attendu : https://t.me/nom_de_la_chaine/numéro';return}
+  C.telegram.push({lien:l,titre:$('tt').value.trim()||'Vidéo',description:$('td').value.trim(),cat:$('tc').value});['tl','tt','td'].forEach(i=>$(i).value='');$('terr').textContent='';ch();draw()};
+ $('tlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=C.telegram;
+  if(b.dataset.u>0){const i=+b.dataset.u;[a[i-1],a[i]]=[a[i],a[i-1]]}else if(b.dataset.d!==undefined&&+b.dataset.d<a.length-1){const i=+b.dataset.d;[a[i+1],a[i]]=[a[i],a[i+1]]}else if(b.dataset.x!==undefined)a.splice(+b.dataset.x,1);
+  ch();draw()}}
+
+function apparence(){C.site=C.site||{};
+ M(`<h1>Apparence</h1><p class="sub">Nom, couleur et phrase d’accroche de la plateforme.</p><div class="card"><div class="fg">
+ <label>Nom de la plateforme<input type="text" id="an" value="${esc(C.site.nom||'')}" maxlength="24"></label>
+ <label>Couleur principale<div style="display:flex;gap:8px;align-items:center"><input type="color" class="sw" id="ac2" value="${esc(C.site.couleur||'#e5193b')}"><span id="acv">${esc(C.site.couleur||'#e5193b')}</span></div></label>
+ <label class="full">Phrase d’accroche<input type="text" id="aa" value="${esc(C.site.accroche||'')}" maxlength="140"></label></div>
+ <div style="margin-top:18px;padding:22px;border-radius:10px;background:#000"><span id="pv" style="font:400 42px/1 var(--disp);color:${esc(C.site.couleur||'#e5193b')}">${esc((C.site.nom||'Aurore').toUpperCase())}</span><p id="pva" style="color:#d4d4d8;margin:6px 0 0">${esc(C.site.accroche||'')}</p></div></div>`);
+ const up=()=>{C.site.nom=$('an').value.trim()||'Aurore';C.site.couleur=$('ac2').value;C.site.accroche=$('aa').value.trim();$('acv').textContent=C.site.couleur;$('pv').textContent=C.site.nom.toUpperCase();$('pv').style.color=C.site.couleur;$('pva').textContent=C.site.accroche;ch()};
+ ['an','ac2','aa'].forEach(i=>$(i).oninput=up)}
+
+function apercu(){M(`<h1>Aperçu</h1><p class="sub">Le site tel que les visiteurs le voient actuellement (version publiée). Vos brouillons apparaîtront après publication.</p><div class="bar"><a class="btn" href="./" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a><button class="btn" id="bk">Télécharger une sauvegarde du catalogue</button></div><div class="preview"><iframe src="./" title="Aperçu du site"></iframe></div>`);
+ $('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(C,null,1)],{type:'application/json'}));a.download='aurore-catalogue.json';a.click()}}
+
+/* ---------- démarrage ---------- */
+if(A.tok&&A.repo){pull().then(start).catch(e=>{$('login').hidden=false;$('lerr').textContent=e.message})}else $('login').hidden=false;
+addEventListener('beforeunload',e=>{if(C&&!$('publish').disabled){e.preventDefault();e.returnValue=''}});
+}
+</script>
+</body>
+</html>

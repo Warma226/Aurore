@@ -1,0 +1,640 @@
+{
+ "version": 1,
+ "site": {
+  "nom": "Aurore",
+  "couleur": "#e5193b",
+  "accroche": "Grands classiques, animation et chaînes en direct. Gratuit, sans abonnement."
+ },
+ "categories": [
+  {
+   "id": "animation",
+   "nom": "Animation 3D",
+   "accueil": true
+  },
+  {
+   "id": "horreur",
+   "nom": "Horreur culte",
+   "accueil": true
+  },
+  {
+   "id": "noir",
+   "nom": "Film noir et suspense",
+   "accueil": true
+  },
+  {
+   "id": "comedie",
+   "nom": "Comédies",
+   "accueil": true
+  },
+  {
+   "id": "muet",
+   "nom": "Cinéma muet",
+   "accueil": true
+  },
+  {
+   "id": "sf",
+   "nom": "Science-fiction",
+   "accueil": true
+  },
+  {
+   "id": "western",
+   "nom": "Westerns",
+   "accueil": true
+  }
+ ],
+ "une": [
+  "sintel",
+  "notld",
+  "charade",
+  "tears-of-steel",
+  "nosferatu",
+  "the-general"
+ ],
+ "top10": [
+  "notld",
+  "sintel",
+  "charade",
+  "his-girl-friday",
+  "nosferatu",
+  "the-kid",
+  "tears-of-steel",
+  "house-haunted-hill",
+  "the-general",
+  "big-buck-bunny"
+ ],
+ "titres": [
+  {
+   "id": "sintel",
+   "titre": "Sintel",
+   "original": "",
+   "annee": 2010,
+   "duree": 15,
+   "age": "12+",
+   "cat": [
+    "animation"
+   ],
+   "resume": "Une jeune guerrière traverse des terres glacées à la recherche du bébé dragon qu'elle a sauvé. Une quête épique au dénouement bouleversant.",
+   "realisation": "Colin Levy",
+   "avec": "Blender Foundation",
+   "q": "\"Sintel\"",
+   "ia": "",
+   "licence": "CC BY",
+   "masque": false
+  },
+  {
+   "id": "tears-of-steel",
+   "titre": "Tears of Steel",
+   "original": "",
+   "annee": 2012,
+   "duree": 12,
+   "age": "12+",
+   "cat": [
+    "animation",
+    "sf"
+   ],
+   "resume": "À Amsterdam, des scientifiques tentent de sauver le monde d'une armée de robots en rejouant une rupture amoureuse vieille de plusieurs années.",
+   "realisation": "Ian Hubert",
+   "avec": "Blender Foundation",
+   "q": "\"Tears of Steel\"",
+   "ia": "",
+   "licence": "CC BY",
+   "masque": false
+  },
+  {
+   "id": "big-buck-bunny",
+   "titre": "Big Buck Bunny",
+   "original": "",
+   "annee": 2008,
+   "duree": 10,
+   "age": "Tous",
+   "cat": [
+    "animation",
+    "comedie"
+   ],
+   "resume": "Un lapin géant au grand cœur se venge, avec beaucoup d'imagination, de trois rongeurs qui terrorisent la forêt.",
+   "realisation": "Sacha Goedegebure",
+   "avec": "Blender Foundation",
+   "q": "\"Big Buck Bunny\"",
+   "ia": "",
+   "licence": "CC BY",
+   "masque": false
+  },
+  {
+   "id": "elephants-dream",
+   "titre": "Elephants Dream",
+   "original": "",
+   "annee": 2006,
+   "duree": 11,
+   "age": "12+",
+   "cat": [
+    "animation",
+    "sf"
+   ],
+   "resume": "Deux hommes errent dans une machine infinie aux couloirs mouvants. L'un y voit des merveilles, l'autre un piège.",
+   "realisation": "Bassam Kurdali",
+   "avec": "Blender Foundation",
+   "q": "\"Elephants Dream\"",
+   "ia": "",
+   "licence": "CC BY",
+   "masque": false
+  },
+  {
+   "id": "cosmos-laundromat",
+   "titre": "Cosmos Laundromat",
+   "original": "",
+   "annee": 2015,
+   "duree": 12,
+   "age": "12+",
+   "cat": [
+    "animation"
+   ],
+   "resume": "Un mouton dépressif rencontre un vendeur étrange qui lui offre une infinité de vies. Le premier épisode d'une odyssée surréaliste.",
+   "realisation": "Mathieu Auvray",
+   "avec": "Blender Foundation",
+   "q": "\"Cosmos Laundromat\"",
+   "ia": "",
+   "licence": "CC BY",
+   "masque": false
+  },
+  {
+   "id": "spring",
+   "titre": "Spring",
+   "original": "",
+   "annee": 2019,
+   "duree": 8,
+   "age": "Tous",
+   "cat": [
+    "animation"
+   ],
+   "resume": "Une bergère et son chien affrontent les esprits de l'hiver pour ramener le printemps dans leur vallée.",
+   "realisation": "Andy Goralczyk",
+   "avec": "Blender Foundation",
+   "q": "\"Spring\" blender",
+   "ia": "",
+   "licence": "CC BY",
+   "masque": false
+  },
+  {
+   "id": "sprite-fright",
+   "titre": "Sprite Fright",
+   "original": "",
+   "annee": 2021,
+   "duree": 10,
+   "age": "12+",
+   "cat": [
+    "animation",
+    "horreur"
+   ],
+   "resume": "Une bande d'adolescents en week-end dans la forêt découvre que les petits êtres des champignons n'ont rien de mignon.",
+   "realisation": "Matthew Luhn, Hjalti Hjálmarsson",
+   "avec": "Blender Foundation",
+   "q": "\"Sprite Fright\"",
+   "ia": "",
+   "licence": "CC BY",
+   "masque": false
+  },
+  {
+   "id": "caminandes",
+   "titre": "Caminandes : Llamigos",
+   "original": "",
+   "annee": 2016,
+   "duree": 3,
+   "age": "Tous",
+   "cat": [
+    "animation",
+    "comedie"
+   ],
+   "resume": "En Patagonie, le lama Koro se dispute une baie avec un manchot têtu. Trois minutes de gags.",
+   "realisation": "Pablo Vazquez",
+   "avec": "Blender Foundation",
+   "q": "\"Caminandes\" Llamigos",
+   "ia": "",
+   "licence": "CC BY",
+   "masque": false
+  },
+  {
+   "id": "notld",
+   "titre": "La Nuit des morts-vivants",
+   "original": "Night of the Living Dead",
+   "annee": 1968,
+   "duree": 96,
+   "age": "16+",
+   "cat": [
+    "horreur"
+   ],
+   "resume": "Une nuit, des morts reviennent à la vie. Sept inconnus barricadés dans une ferme tentent de survivre jusqu'à l'aube. Le film qui a inventé les zombies modernes.",
+   "realisation": "George A. Romero",
+   "avec": "Duane Jones, Judith O'Dea",
+   "q": "\"Night of the Living Dead\" 1968",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "nosferatu",
+   "titre": "Nosferatu le vampire",
+   "original": "Nosferatu",
+   "annee": 1922,
+   "duree": 94,
+   "age": "12+",
+   "cat": [
+    "horreur",
+    "muet"
+   ],
+   "resume": "Un agent immobilier se rend dans les Carpates chez le mystérieux comte Orlok, qui s'éprend de son épouse. Le premier grand film de vampire.",
+   "realisation": "F. W. Murnau",
+   "avec": "Max Schreck, Gustav von Wangenheim",
+   "q": "Nosferatu 1922",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "carnival-of-souls",
+   "titre": "Le Carnaval des âmes",
+   "original": "Carnival of Souls",
+   "annee": 1962,
+   "duree": 78,
+   "age": "12+",
+   "cat": [
+    "horreur"
+   ],
+   "resume": "Seule survivante d'un accident, une organiste est hantée par un homme livide et attirée par une fête foraine abandonnée.",
+   "realisation": "Herk Harvey",
+   "avec": "Candace Hilligoss",
+   "q": "\"Carnival of Souls\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "house-haunted-hill",
+   "titre": "La Nuit de tous les mystères",
+   "original": "House on Haunted Hill",
+   "annee": 1959,
+   "duree": 75,
+   "age": "12+",
+   "cat": [
+    "horreur"
+   ],
+   "resume": "Un millionnaire offre 10 000 dollars à cinq invités s'ils passent la nuit dans une maison hantée. Les portes se verrouillent à minuit.",
+   "realisation": "William Castle",
+   "avec": "Vincent Price",
+   "q": "\"House on Haunted Hill\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "little-shop",
+   "titre": "La Petite Boutique des horreurs",
+   "original": "The Little Shop of Horrors",
+   "annee": 1960,
+   "duree": 72,
+   "age": "12+",
+   "cat": [
+    "horreur",
+    "comedie"
+   ],
+   "resume": "Un employé maladroit de fleuriste cultive une plante étrange qui réclame du sang humain. Une comédie noire devenue culte.",
+   "realisation": "Roger Corman",
+   "avec": "Jonathan Haze, Jack Nicholson",
+   "q": "\"Little Shop of Horrors\" 1960",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "last-man",
+   "titre": "Je suis une légende",
+   "original": "The Last Man on Earth",
+   "annee": 1964,
+   "duree": 86,
+   "age": "12+",
+   "cat": [
+    "horreur",
+    "sf"
+   ],
+   "resume": "Après une épidémie, un scientifique se croit le dernier humain sur Terre et chasse le jour les créatures qui l'assiègent la nuit.",
+   "realisation": "Ubaldo Ragona, Sidney Salkow",
+   "avec": "Vincent Price",
+   "q": "\"The Last Man on Earth\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "caligari",
+   "titre": "Le Cabinet du docteur Caligari",
+   "original": "Das Cabinet des Dr. Caligari",
+   "annee": 1920,
+   "duree": 77,
+   "age": "12+",
+   "cat": [
+    "horreur",
+    "muet"
+   ],
+   "resume": "Un forain hypnotiseur et son somnambule sèment la mort dans une ville aux décors tordus. Le chef-d'œuvre de l'expressionnisme.",
+   "realisation": "Robert Wiene",
+   "avec": "Werner Krauss, Conrad Veidt",
+   "q": "\"Cabinet of Dr. Caligari\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "charade",
+   "titre": "Charade",
+   "original": "",
+   "annee": 1963,
+   "duree": 113,
+   "age": "Tous",
+   "cat": [
+    "noir",
+    "comedie"
+   ],
+   "resume": "À Paris, une jeune veuve est poursuivie par des truands qui cherchent l'argent volé par son mari, et aidée par un charmeur au nom changeant.",
+   "realisation": "Stanley Donen",
+   "avec": "Cary Grant, Audrey Hepburn",
+   "q": "Charade 1963",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "doa",
+   "titre": "Mort à l'arrivée",
+   "original": "D.O.A.",
+   "annee": 1950,
+   "duree": 83,
+   "age": "12+",
+   "cat": [
+    "noir"
+   ],
+   "resume": "Un homme découvre qu'il a été empoisonné et qu'il lui reste quelques jours. Il part à la recherche de son propre assassin.",
+   "realisation": "Rudolph Maté",
+   "avec": "Edmond O'Brien",
+   "q": "\"D.O.A.\" 1950",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "detour",
+   "titre": "Détour",
+   "original": "",
+   "annee": 1945,
+   "duree": 68,
+   "age": "12+",
+   "cat": [
+    "noir"
+   ],
+   "resume": "Un pianiste fait du stop vers Los Angeles. Une mort accidentelle l'entraîne dans une spirale dont il ne sortira pas.",
+   "realisation": "Edgar G. Ulmer",
+   "avec": "Tom Neal, Ann Savage",
+   "q": "Detour 1945",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "the-stranger",
+   "titre": "Le Criminel",
+   "original": "The Stranger",
+   "annee": 1946,
+   "duree": 95,
+   "age": "12+",
+   "cat": [
+    "noir"
+   ],
+   "resume": "Un enquêteur traque un criminel de guerre nazi caché sous une fausse identité dans une paisible ville du Connecticut.",
+   "realisation": "Orson Welles",
+   "avec": "Orson Welles, Loretta Young",
+   "q": "\"The Stranger\" 1946 Welles",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "his-girl-friday",
+   "titre": "La Dame du vendredi",
+   "original": "His Girl Friday",
+   "annee": 1940,
+   "duree": 92,
+   "age": "Tous",
+   "cat": [
+    "comedie"
+   ],
+   "resume": "Un rédacteur en chef rusé tente de retenir son ex-femme, sa meilleure journaliste, sur le point de se remarier. Les dialogues fusent à toute vitesse.",
+   "realisation": "Howard Hawks",
+   "avec": "Cary Grant, Rosalind Russell",
+   "q": "\"His Girl Friday\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "the-general",
+   "titre": "Le Mécano de la « General »",
+   "original": "The General",
+   "annee": 1926,
+   "duree": 78,
+   "age": "Tous",
+   "cat": [
+    "muet",
+    "comedie"
+   ],
+   "resume": "Pendant la guerre de Sécession, un mécanicien poursuit seul les espions qui ont volé sa locomotive. Des cascades folles, sans trucage.",
+   "realisation": "Buster Keaton",
+   "avec": "Buster Keaton",
+   "q": "\"The General\" Keaton",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "sherlock-jr",
+   "titre": "Sherlock Junior",
+   "original": "Sherlock Jr.",
+   "annee": 1924,
+   "duree": 45,
+   "age": "Tous",
+   "cat": [
+    "muet",
+    "comedie"
+   ],
+   "resume": "Un projectionniste rêve qu'il entre dans l'écran pour devenir un grand détective. Un film d'une inventivité étonnante.",
+   "realisation": "Buster Keaton",
+   "avec": "Buster Keaton",
+   "q": "\"Sherlock Jr\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "safety-last",
+   "titre": "Monte là-dessus !",
+   "original": "Safety Last!",
+   "annee": 1923,
+   "duree": 73,
+   "age": "Tous",
+   "cat": [
+    "muet",
+    "comedie"
+   ],
+   "resume": "Pour impressionner sa fiancée, un vendeur doit escalader un gratte-ciel. La célèbre scène de l'horloge.",
+   "realisation": "Fred C. Newmeyer, Sam Taylor",
+   "avec": "Harold Lloyd",
+   "q": "\"Safety Last\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "the-kid",
+   "titre": "Le Kid",
+   "original": "The Kid",
+   "annee": 1921,
+   "duree": 68,
+   "age": "Tous",
+   "cat": [
+    "muet",
+    "comedie"
+   ],
+   "resume": "Un vagabond recueille un bébé abandonné et l'élève comme son fils, jusqu'au jour où les services sociaux s'en mêlent.",
+   "realisation": "Charlie Chaplin",
+   "avec": "Charlie Chaplin, Jackie Coogan",
+   "q": "\"The Kid\" Chaplin 1921",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "trip-moon",
+   "titre": "Le Voyage dans la Lune",
+   "original": "Le Voyage dans la Lune",
+   "annee": 1902,
+   "duree": 13,
+   "age": "Tous",
+   "cat": [
+    "muet",
+    "sf"
+   ],
+   "resume": "Des savants s'envolent pour la Lune à bord d'un obus. Le premier film de science-fiction de l'histoire.",
+   "realisation": "Georges Méliès",
+   "avec": "Georges Méliès",
+   "q": "\"A Trip to the Moon\" Melies",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "plan-9",
+   "titre": "Plan 9 from Outer Space",
+   "original": "",
+   "annee": 1957,
+   "duree": 79,
+   "age": "12+",
+   "cat": [
+    "sf",
+    "horreur"
+   ],
+   "resume": "Des extraterrestres réveillent les morts pour empêcher l'humanité de détruire l'univers. Le nanar le plus célèbre du monde.",
+   "realisation": "Ed Wood",
+   "avec": "Bela Lugosi, Vampira",
+   "q": "\"Plan 9 from Outer Space\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "mclintock",
+   "titre": "Le Grand McLintock",
+   "original": "McLintock!",
+   "annee": 1963,
+   "duree": 127,
+   "age": "Tous",
+   "cat": [
+    "western",
+    "comedie"
+   ],
+   "resume": "Un riche éleveur bagarreur voit revenir sa femme, décidée à divorcer. Un western joyeux et bagarreur.",
+   "realisation": "Andrew V. McLaglen",
+   "avec": "John Wayne, Maureen O'Hara",
+   "q": "\"McLintock\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  },
+  {
+   "id": "angel-badman",
+   "titre": "L'Ange et le Mauvais Garçon",
+   "original": "Angel and the Badman",
+   "annee": 1947,
+   "duree": 100,
+   "age": "Tous",
+   "cat": [
+    "western"
+   ],
+   "resume": "Un pistolero blessé est soigné par une famille quaker. Sa vie de violence vacille face à la jeune femme qui le veille.",
+   "realisation": "James Edward Grant",
+   "avec": "John Wayne, Gail Russell",
+   "q": "\"Angel and the Badman\"",
+   "ia": "",
+   "licence": "Domaine public",
+   "masque": false
+  }
+ ],
+ "direct": [
+  {
+   "id": "france24",
+   "nom": "France 24",
+   "youtube": "UCCCPCZNChQdGa9EkATeye4g",
+   "description": "Information internationale, en français, 24 h/24.",
+   "actif": true
+  },
+  {
+   "id": "france24en",
+   "nom": "France 24 English",
+   "youtube": "UCQfwfsi5VrQ8yKZ-UWmAEFg",
+   "description": "L'actualité mondiale en anglais.",
+   "actif": true
+  },
+  {
+   "id": "africanews-fr",
+   "nom": "Africanews",
+   "youtube": "UC25EuGAePOPvPrUA5cmu3dQ",
+   "description": "L'actualité africaine, en français.",
+   "actif": true
+  },
+  {
+   "id": "africanews",
+   "nom": "Africanews English",
+   "youtube": "UC1_E8NeF5QHY2dtdLRBCCLA",
+   "description": "L'actualité africaine, en anglais.",
+   "actif": true
+  },
+  {
+   "id": "dw",
+   "nom": "DW News",
+   "youtube": "UCknLrEdhRCp1aegoMqRaCZg",
+   "description": "La chaîne internationale allemande, en anglais.",
+   "actif": true
+  },
+  {
+   "id": "aljazeera",
+   "nom": "Al Jazeera English",
+   "youtube": "UCNye-wNBqNL5ZzHSJj3l8Bg",
+   "description": "Information internationale, en anglais.",
+   "actif": true
+  },
+  {
+   "id": "nasa",
+   "nom": "NASA",
+   "youtube": "UCLA_DiR1FfKNvjuUpBHmylQ",
+   "description": "Lancements, sorties dans l'espace et images de la Station spatiale, quand un direct est en cours.",
+   "actif": true
+  }
+ ],
+ "telegram": []
+}

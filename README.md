@@ -11,19 +11,31 @@ Telegram stocke les fichiers. Le serveur Aurore les lit avec votre compte et les
 
 ## Version GitHub Pages (gratuite, sans serveur)
 
-Le dossier `docs/` contient une version d'Aurore qui fonctionne sans serveur. Pour l'activer, une seule manipulation :
+**Site public :** https://warma226.github.io/Aurore/docs/
+**Espace admin :** https://warma226.github.io/Aurore/docs/admin.html
 
-1. Sur GitHub, ouvrez le dépôt, puis **Settings** et **Pages**.
-2. Dans **Source**, choisissez **Deploy from a branch**. Sélectionnez la branche **main** et le dossier **/docs**, puis cliquez sur **Save**.
-3. Une à deux minutes plus tard, le site est en ligne à l'adresse **https://warma226.github.io/Aurore/**.
+### Ce que contient le site
 
-Ce que contient cette version :
+- Un catalogue choisi à la main : grands classiques du domaine public et films d'animation 3D de la Blender Foundation (Creative Commons).
+- Un onglet **En direct** avec des chaînes d'information officielles.
+- Vos vidéos Telegram publiques.
+- Des profils, dont un profil Enfants, un Top 10, « Continuer à regarder », « Ma liste », des recommandations et la recherche.
+- Un lecteur qui démarre vite, avec le choix de la qualité (Auto, HD, Économie de données) et le pré-chargement du titre suivant.
 
-- Les films du domaine public d'Internet Archive, chargés directement, avec la reprise de lecture.
-- Les vidéos de vos chaînes Telegram **publiques**. Pour les ajouter, ouvrez `docs/telegram.json` sur GitHub, cliquez sur le crayon ✏️, collez les liens des messages vidéo (`https://t.me/ma_chaine/12`), puis cliquez sur **Commit changes**. Elles se lisent avec le lecteur officiel de Telegram.
-- La version GitHub Pages ne peut pas lire les chaînes privées, ni lister automatiquement les vidéos d'une chaîne. Pour cela, il faut la version serveur (Render ou VPS, ci-dessous).
+### Espace admin
 
-À n'utiliser qu'avec vos propres chaînes ou des contenus dont vous avez les droits de diffusion.
+À la première connexion, l'admin explique comment créer votre clé GitHub. Ensuite, vous pouvez y modifier :
+
+- le catalogue ;
+- les catégories ;
+- la une et le Top 10 ;
+- les chaînes en direct ;
+- les vidéos Telegram ;
+- la couleur et le nom de la plateforme.
+
+Cliquez sur **Publier sur le site** : le site se met à jour une minute plus tard.
+
+N'ajoutez que des contenus libres de droits ou dont vous avez l'autorisation de diffusion.
 
 ## Mise en ligne gratuite en 5 minutes, sans code
 
