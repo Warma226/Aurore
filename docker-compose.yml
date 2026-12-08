@@ -1,0 +1,26 @@
+services:
+  aurore:
+    build: .
+    env_file: .env
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    # Sans nom de domaine : le site est servi sur http://IP_DU_VPS:8000
+    ports:
+      - "8000:8000"
+
+  # Avec un nom de domaine : décommentez ce bloc, mettez DOMAIN dans .env,
+  # et Caddy obtient automatiquement le certificat HTTPS.
+  # caddy:
+  #   image: caddy:2
+  #   restart: unless-stopped
+  #   ports: ["80:80", "443:443"]
+  #   environment:
+  #     - DOMAIN=${DOMAIN}
+  #   volumes:
+  #     - ./Caddyfile:/etc/caddy/Caddyfile
+  #     - caddy_data:/data
+  #   depends_on: [aurore]
+
+# volumes:
+#   caddy_data:

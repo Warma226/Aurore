@@ -1,0 +1,94 @@
+# Aurore pour Telegram
+
+Votre plateforme de streaming personnelle. Vous publiez vos vidéos dans votre propre chaîne Telegram, et Aurore les affiche avec jaquettes, reprise de lecture, « Ma liste », profils et recherche.
+
+Telegram stocke les fichiers. Le serveur Aurore les lit avec votre compte et les envoie au navigateur par morceaux, ce qui permet d'avancer et de reculer dans la vidéo sans attendre son téléchargement complet.
+
+> À utiliser avec vos propres chaînes ou avec des vidéos que vous avez le droit de diffuser.
+
+## 1. Ce qu'il vous faut
+
+- Un VPS sous Linux (1 vCPU et 1 Go de RAM suffisent) avec Docker installé.
+  Pour installer Docker : `curl -fsSL https://get.docker.com | sh`
+- Vos identifiants d'application Telegram :
+  1. Ouvrez https://my.telegram.org et connectez-vous avec votre numéro.
+  2. Allez dans **API development tools**.
+  3. Créez une application (le nom n'a pas d'importance).
+  4. Notez l'`api_id` et l'`api_hash`.
+
+## 2. Installation
+
+```bash
+unzip aurore-telegram.zip && cd aurore-telegram
+cp .env.example .env
+nano .env          # renseignez TG_API_ID, TG_API_HASH et SITE_PASSWORD
+docker compose build
+```
+
+## 3. Connexion à votre compte Telegram (une seule fois)
+
+```bash
+docker compose run --rm aurore python login.py
+```
+
+Saisissez votre numéro au format international (+225…, +33…), puis le code reçu dans l'application Telegram, puis votre mot de passe de double authentification si vous en avez un. La session est enregistrée dans `data/aurore.session`.
+
+**Gardez ce fichier secret :** il donne accès à votre compte Telegram.
+
+## 4. Lancement
+
+```bash
+docker compose up -d
+```
+
+Ouvrez `http://IP_DE_VOTRE_VPS:8000`. Le navigateur demande l'identifiant (`SITE_USER`, par défaut `aurore`) et le mot de passe (`SITE_PASSWORD`).
+
+Pour ajouter une chaîne, cliquez sur l'icône avion en papier du dock et collez son lien :
+
+- `https://t.me/ma_chaine` ou `@ma_chaine` pour une chaîne publique ;
+- `https://t.me/+AbCdEf…` pour une chaîne privée dont votre compte est déjà membre ;
+- `https://t.me/c/1234567890/12` pour un lien vers un message d'une chaîne privée.
+
+Bon à savoir :
+
+- Le titre d'une vidéo correspond à la première ligne de sa légende sur Telegram. Le reste de la légende devient sa description.
+- La miniature affichée est celle créée par Telegram.
+- Le bouton ↻ du dock actualise le catalogue. Sinon, il se met à jour toutes les 5 minutes.
+
+## 5. HTTPS avec un nom de domaine (recommandé)
+
+1. Faites pointer votre domaine (par exemple `films.mondomaine.com`) vers l'IP du VPS.
+2. Dans `.env`, renseignez `DOMAIN=films.mondomaine.com`.
+3. Dans `docker-compose.yml` :
+   - décommentez les blocs `caddy` et `volumes` ;
+   - supprimez les lignes `ports` du service `aurore`.
+4. Relancez avec `docker compose up -d`.
+
+Caddy obtient le certificat HTTPS automatiquement.
+
+## Formats de vidéo
+
+Le navigateur lit directement les vidéos **MP4 en H.264 avec du son AAC**, ce qui est le cas de la plupart des vidéos envoyées sur Telegram. Les fichiers MKV, HEVC ou AVI peuvent ne pas se lire sur tous les navigateurs. Pour les convertir avant de les publier :
+
+```bash
+ffmpeg -i entree.mkv -c:v libx264 -crf 22 -c:a aac -movflags +faststart sortie.mp4
+```
+
+## Commandes utiles
+
+| Action | Commande |
+|---|---|
+| Voir les journaux | `docker compose logs -f aurore` |
+| Mettre à jour après modification | `docker compose up -d --build` |
+| Arrêter | `docker compose down` |
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `app/main.py` | serveur : catalogue, miniatures, streaming avec reprise (HTTP Range), mot de passe du site |
+| `app/login.py` | connexion unique à Telegram |
+| `app/static/index.html` | interface Aurore |
+| `data/` | session Telegram, liste des chaînes, miniatures en cache |
+
+La liste personnelle et la progression de lecture de chaque profil sont enregistrées dans le navigateur de chaque appareil.
