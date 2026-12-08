@@ -1,10 +1,19 @@
 # Aurore pour Telegram
 
-Votre plateforme de streaming personnelle. Vous publiez vos vidéos dans votre propre chaîne Telegram, et Aurore les affiche avec jaquettes, reprise de lecture, « Ma liste », profils et recherche.
+Votre plateforme de streaming publique. Vous publiez vos vidéos dans votre propre chaîne Telegram, et Aurore les affiche à tous les visiteurs, avec jaquettes, reprise de lecture, « Ma liste », profils et recherche.
+
+- **Visiteurs :** ils regardent librement, sans compte.
+- **Administrateur (vous) :** cliquez sur le cadenas du dock et entrez `ADMIN_PASSWORD` pour ajouter ou retirer des chaînes et actualiser le catalogue. Seules les chaînes dont votre compte Telegram est créateur ou administrateur peuvent être publiées.
 
 Telegram stocke les fichiers. Le serveur Aurore les lit avec votre compte et les envoie au navigateur par morceaux, ce qui permet d'avancer et de reculer dans la vidéo sans attendre son téléchargement complet.
 
 > À utiliser avec vos propres chaînes ou avec des vidéos que vous avez le droit de diffuser.
+
+## Films gratuits inclus
+
+Dès le premier lancement, Aurore affiche des films du **domaine public** venant d'[Internet Archive](https://archive.org) : classiques, films noirs, science-fiction et épouvante anciens. Ils sont libres de droits et gratuits, et se lisent directement depuis Internet Archive, sans passer par Telegram ni consommer la bande passante de votre VPS.
+
+Vous choisissez les collections dans `.env` (`FREE_SOURCES`). Chaque collection apparaît comme un onglet. Pour en trouver d'autres, cherchez sur archive.org : l'identifiant d'une collection est la fin de son adresse, `archive.org/details/IDENTIFIANT`.
 
 ## 1. Ce qu'il vous faut
 
@@ -21,7 +30,7 @@ Telegram stocke les fichiers. Le serveur Aurore les lit avec votre compte et les
 ```bash
 unzip aurore-telegram.zip && cd aurore-telegram
 cp .env.example .env
-nano .env          # renseignez TG_API_ID, TG_API_HASH et SITE_PASSWORD
+nano .env          # renseignez TG_API_ID, TG_API_HASH et ADMIN_PASSWORD
 docker compose build
 ```
 
@@ -41,9 +50,9 @@ Saisissez votre numéro au format international (+225…, +33…), puis le code 
 docker compose up -d
 ```
 
-Ouvrez `http://IP_DE_VOTRE_VPS:8000`. Le navigateur demande l'identifiant (`SITE_USER`, par défaut `aurore`) et le mot de passe (`SITE_PASSWORD`).
+Ouvrez `http://IP_DE_VOTRE_VPS:8000`. Le site est public.
 
-Pour ajouter une chaîne, cliquez sur l'icône avion en papier du dock et collez son lien :
+Pour ajouter une chaîne, cliquez sur le cadenas du dock, entrez votre `ADMIN_PASSWORD`, puis collez le lien de la chaîne :
 
 - `https://t.me/ma_chaine` ou `@ma_chaine` pour une chaîne publique ;
 - `https://t.me/+AbCdEf…` pour une chaîne privée dont votre compte est déjà membre ;
@@ -86,9 +95,15 @@ ffmpeg -i entree.mkv -c:v libx264 -crf 22 -c:a aac -movflags +faststart sortie.m
 
 | Fichier | Rôle |
 |---|---|
-| `app/main.py` | serveur : catalogue, miniatures, streaming avec reprise (HTTP Range), mot de passe du site |
+| `app/main.py` | serveur : catalogue public, miniatures, streaming avec reprise (HTTP Range), connexion administrateur |
 | `app/login.py` | connexion unique à Telegram |
 | `app/static/index.html` | interface Aurore |
-| `data/` | session Telegram, liste des chaînes, miniatures en cache |
+| `data/` | session Telegram, clé de signature admin, liste des chaînes, miniatures en cache |
 
 La liste personnelle et la progression de lecture de chaque profil sont enregistrées dans le navigateur de chaque appareil.
+
+## Plateforme publique : à savoir
+
+- Chaque visiteur qui regarde une vidéo la fait passer par votre VPS et par votre compte Telegram. Avec beaucoup de visiteurs, la bande passante du VPS et les limites de Telegram peuvent ralentir la lecture.
+- Utilisez de préférence un compte Telegram dédié à la plateforme, membre et administrateur de vos chaînes.
+- Activez le HTTPS (section 5) : sans lui, votre mot de passe administrateur circule en clair.

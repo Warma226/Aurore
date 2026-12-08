@@ -7,6 +7,8 @@ reculer dans la vidéo sans la télécharger en entier.
 """
 import asyncio
 import base64
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -15,8 +17,9 @@ import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from telethon import TelegramClient, functions, types
 from telethon.errors import RPCError
@@ -24,10 +27,22 @@ from telethon.tl.types import InputMessagesFilterVideo
 
 API_ID = int(os.environ.get("TG_API_ID", "0"))
 API_HASH = os.environ.get("TG_API_HASH", "")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+# Optionnel : rendre tout le site privé (identifiant + mot de passe demandés à tous)
 SITE_USER = os.environ.get("SITE_USER", "aurore")
 SITE_PASSWORD = os.environ.get("SITE_PASSWORD", "")
 VIDEOS_PER_CHANNEL = int(os.environ.get("VIDEOS_PER_CHANNEL", "200"))
 CACHE_SECONDS = int(os.environ.get("CATALOG_CACHE_SECONDS", "300"))
+
+# Sources gratuites et légales : collections de films du domaine public d'Internet Archive.
+# Format : identifiant_collection=Titre affiché, séparés par des virgules. Vide = désactivé.
+FREE_SOURCES = os.environ.get(
+    "FREE_SOURCES",
+    "feature_films=Domaine public · Films,Film_Noir=Domaine public · Films noirs,SciFi_Horror=Domaine public · SF et épouvante",
+)
+FREE_PER_SOURCE = int(os.environ.get("FREE_PER_SOURCE", "40"))
+IA = "https://archive.org"
+_ia_files: dict[str, str] = {}
 
 DATA = Path(os.environ.get("DATA_DIR", "/data"))
 DATA.mkdir(parents=True, exist_ok=True)
@@ -39,6 +54,41 @@ STATIC = Path(__file__).parent / "static"
 CHUNK = 512 * 1024  # taille de bloc maximale acceptée par Telegram
 
 client = TelegramClient(str(DATA / "aurore"), API_ID, API_HASH)
+
+# ---------- administration ----------
+SECRET_FILE = DATA / "secret.key"
+if not SECRET_FILE.exists():
+    SECRET_FILE.write_bytes(secrets.token_bytes(32))
+# Changer ADMIN_PASSWORD déconnecte toutes les sessions administrateur existantes
+SECRET = SECRET_FILE.read_bytes() + ADMIN_PASSWORD.encode()
+COOKIE = "aurore_admin"
+_attempts: dict[str, list[float]] = {}
+
+
+def _sign(exp: str) -> str:
+    return hmac.new(SECRET, exp.encode(), hashlib.sha256).hexdigest()
+
+
+def make_token() -> str:
+    exp = str(int(time.time()) + 30 * 86400)
+    return f"{exp}.{_sign(exp)}"
+
+
+def is_admin(request: Request) -> bool:
+    if not ADMIN_PASSWORD:
+        return False
+    exp, _, sig = request.cookies.get(COOKIE, "").partition(".")
+    return exp.isdigit() and int(exp) > time.time() and hmac.compare_digest(sig, _sign(exp))
+
+
+def require_admin(request: Request) -> None:
+    if not is_admin(request):
+        raise HTTPException(403, "Réservé à l'administrateur.")
+
+
+def public_channel(c: dict) -> dict:
+    # Ne jamais exposer les liens d'invitation des chaînes privées
+    return {"key": c["key"], "title": c["title"], "username": c.get("username")}
 _catalog = {"at": 0.0, "items": []}
 _msgs: dict[str, tuple[float, object]] = {}
 _lock = asyncio.Lock()
@@ -89,8 +139,58 @@ def video_title(msg) -> str:
     return f"Vidéo {msg.id}"
 
 
+def free_channels() -> list[dict]:
+    out = []
+    for part in FREE_SOURCES.split(","):
+        coll, _, title = part.partition("=")
+        coll = coll.strip()
+        if re.match(r"^[\w.-]+$", coll):
+            out.append({"key": "ia-" + coll, "title": title.strip() or coll, "free": True, "collection": coll})
+    return out
+
+
+def _clean(text) -> str:
+    if isinstance(text, list):
+        text = " ".join(map(str, text))
+    text = re.sub(r"<[^>]+>", " ", str(text or ""))
+    return re.sub(r"\s+", " ", text).strip()[:600]
+
+
+async def build_free(http: httpx.AsyncClient) -> list[dict]:
+    items = []
+    for ch in free_channels():
+        try:
+            r = await http.get(f"{IA}/advancedsearch.php", params={
+                "q": f"collection:({ch['collection']}) AND mediatype:(movies)",
+                "fl[]": ["identifier", "title", "description", "year", "downloads"],
+                "sort[]": "downloads desc", "rows": FREE_PER_SOURCE, "output": "json"})
+            r.raise_for_status()
+            for d in r.json().get("response", {}).get("docs", []):
+                ident = d.get("identifier")
+                if not ident or not re.match(r"^[\w.-]+$", ident):
+                    continue
+                title = _clean(d.get("title")) or ident
+                year = str(d.get("year") or "")[:4]
+                items.append({
+                    "id": f"ia:{ident}", "channel": ch["key"], "channelTitle": ch["title"], "msg": 0,
+                    "title": title[:90], "text": _clean(d.get("description")), "duration": 0, "size": 0,
+                    "mime": "video/mp4", "date": f"{year}-01-01" if year.isdigit() else None,
+                    "year": year if year.isdigit() else "", "views": int(d.get("downloads") or 0),
+                    "hasThumb": True, "thumb": f"{IA}/services/img/{ident}", "src": f"/api/ia/{ident}",
+                    "source": f"{IA}/details/{ident}",
+                })
+        except (httpx.HTTPError, ValueError) as e:
+            print(f"[aurore] source gratuite {ch['collection']} indisponible : {e}")
+    return items
+
+
 async def build_catalog() -> list[dict]:
     items = []
+    if FREE_SOURCES.strip():
+        async with httpx.AsyncClient(timeout=20, follow_redirects=True) as http:
+            free = await build_free(http)
+    else:
+        free = []
     for ch in load_channels():
         try:
             entity = await client.get_entity(ch["id"])
@@ -116,7 +216,7 @@ async def build_catalog() -> list[dict]:
         except (RPCError, ValueError) as e:
             print(f"[aurore] chaîne {ch.get('title')} illisible : {e}")
     items.sort(key=lambda x: x["date"] or "", reverse=True)
-    return items
+    return items + free  # vos chaînes d'abord, puis les films libres
 
 
 async def catalog(force=False) -> list[dict]:
@@ -182,17 +282,51 @@ async def health():
 
 
 @app.get("/api/catalog")
-async def api_catalog(refresh: int = 0):
-    return {"channels": load_channels(), "items": await catalog(force=bool(refresh))}
+async def api_catalog(request: Request, refresh: int = 0):
+    admin = is_admin(request)
+    chans = [public_channel(c) for c in load_channels()]
+    chans += [{"key": c["key"], "title": c["title"], "free": True} for c in free_channels()]
+    return {"admin": admin, "channels": chans,
+            "items": await catalog(force=bool(refresh) and admin)}
+
+
+@app.post("/api/admin/login")
+async def api_login(request: Request):
+    if not ADMIN_PASSWORD:
+        raise HTTPException(503, "ADMIN_PASSWORD n'est pas défini dans le fichier .env.")
+    ip = request.client.host if request.client else "?"
+    now = time.time()
+    recent = [t for t in _attempts.get(ip, []) if now - t < 600]
+    if len(recent) >= 5:
+        raise HTTPException(429, "Trop d'essais. Réessayez dans 10 minutes.")
+    body = await request.json()
+    if not hmac.compare_digest(str(body.get("password", "")).encode(), ADMIN_PASSWORD.encode()):
+        _attempts[ip] = recent + [now]
+        await asyncio.sleep(1)
+        raise HTTPException(401, "Mot de passe incorrect.")
+    _attempts.pop(ip, None)
+    resp = JSONResponse({"ok": True})
+    secure = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    resp.set_cookie(COOKIE, make_token(), max_age=30 * 86400, httponly=True, samesite="strict", secure=secure)
+    return resp
+
+
+@app.post("/api/admin/logout")
+async def api_logout():
+    resp = JSONResponse({"ok": True})
+    resp.delete_cookie(COOKIE)
+    return resp
 
 
 @app.get("/api/channels")
-async def api_channels():
+async def api_channels(request: Request):
+    require_admin(request)
     return load_channels()
 
 
 @app.post("/api/channels")
 async def api_add_channel(request: Request):
+    require_admin(request)
     body = await request.json()
     link = str(body.get("link", ""))[:300]
     try:
@@ -203,6 +337,8 @@ async def api_add_channel(request: Request):
         raise HTTPException(400, f"Chaîne introuvable ou inaccessible avec votre compte ({e.__class__.__name__}).")
     if not isinstance(entity, types.Channel):
         raise HTTPException(400, "Ce lien ne mène pas à une chaîne ou un groupe.")
+    if not (entity.creator or entity.admin_rights):
+        raise HTTPException(403, "Seules les chaînes dont votre compte Telegram est créateur ou administrateur peuvent être publiées.")
     chs = load_channels()
     key = str(entity.id)
     if any(c["key"] == key for c in chs):
@@ -215,11 +351,35 @@ async def api_add_channel(request: Request):
 
 
 @app.delete("/api/channels/{key}")
-async def api_del_channel(key: str):
+async def api_del_channel(key: str, request: Request):
+    require_admin(request)
     chs = [c for c in load_channels() if c["key"] != key]
     save_channels(chs)
     await catalog(force=True)
     return {"ok": True}
+
+
+@app.get("/api/ia/{ident}")
+async def api_ia(ident: str):
+    """Trouve le meilleur fichier MP4 d'un film d'Internet Archive et y redirige le lecteur."""
+    if not re.match(r"^[\w.-]+$", ident):
+        raise HTTPException(400)
+    if ident not in _ia_files:
+        async with httpx.AsyncClient(timeout=20, follow_redirects=True) as http:
+            try:
+                r = await http.get(f"{IA}/metadata/{ident}")
+                r.raise_for_status()
+                files = r.json().get("files", [])
+            except (httpx.HTTPError, ValueError):
+                raise HTTPException(502, "Internet Archive ne répond pas.")
+        rank = {"h.264": 0, "h.264 IA": 1, "MPEG4": 2, "512Kb MPEG4": 3}
+        mp4 = sorted((f for f in files if str(f.get("name", "")).lower().endswith(".mp4")),
+                     key=lambda f: rank.get(f.get("format"), 9))
+        if not mp4:
+            raise HTTPException(404, "Aucune version MP4 de ce film.")
+        from urllib.parse import quote
+        _ia_files[ident] = f"{IA}/download/{ident}/{quote(mp4[0]['name'])}"
+    return RedirectResponse(_ia_files[ident], status_code=302)
 
 
 @app.get("/api/thumb/{chan}/{msg_id}")

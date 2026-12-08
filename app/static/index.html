@@ -133,8 +133,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   <button id="dHome" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg></button>
   <button id="dSearch" aria-label="Rechercher"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg></button>
   <button id="dList" aria-label="Ma liste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>
-  <button id="dChan" aria-label="Gérer les chaînes Telegram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/></svg></button>
-  <button id="dRef" aria-label="Actualiser le catalogue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg></button>
+  <button id="dChan" aria-label="Administration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></button>
+  <button id="dRef" aria-label="Actualiser le catalogue" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 11-2.3-5.7M20 4v5h-5"/></svg></button>
   <button id="dProf" aria-label="Changer de profil"><span class="av" id="av"></span></button>
  </nav>
 </main></div>
@@ -146,6 +146,14 @@ button{font:inherit;color:inherit;cursor:pointer}
  <form class="field" id="addf"><input id="link" placeholder="https://t.me/ma_chaine" autocomplete="off" aria-label="Lien de la chaîne"><button class="btn pri" id="addb">Ajouter</button></form>
  <p class="err" id="err" role="alert"></p>
  <ul class="chl" id="chl"></ul>
+ <p class="hint" style="margin-top:18px">Seules les chaînes dont votre compte est créateur ou administrateur peuvent être publiées. Les visiteurs voient le titre et le nom public des chaînes, jamais les liens d'invitation.</p>
+ <button class="btn" id="logout">Se déconnecter</button>
+</div></div>
+<div class="ov" id="login" role="dialog" aria-modal="true" aria-label="Connexion administrateur"><div class="box pad" style="max-width:460px"><button class="x" data-close aria-label="Fermer">×</button>
+ <h2>Administration</h2>
+ <p class="hint">Réservé à l'administrateur de la plateforme.</p>
+ <form class="field" id="logf"><input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password" aria-label="Mot de passe administrateur"><button class="btn pri" id="logb">Entrer</button></form>
+ <p class="err" id="lerr" role="alert"></p>
 </div></div>
 <div class="ov" id="search" role="dialog" aria-modal="true" aria-label="Recherche"><button class="x" data-close aria-label="Fermer">×</button><div class="srch"><input id="q" placeholder="Titre, description, chaîne…" autocomplete="off" aria-label="Rechercher"><div class="grid" id="results"></div></div></div>
 <div class="ov" id="profiles" role="dialog" aria-modal="true" aria-label="Profils"><div class="profs"><h2>Qui regarde ?</h2><div class="pl" id="plist"></div></div></div>
@@ -186,7 +194,7 @@ let S={p:'Moi',u:{}};
 try{const r=JSON.parse(localStorage.getItem('aurore.tg.v1'));if(r&&r.u)S=r}catch(e){}
 const U=()=>S.u[S.p]||(S.u[S.p]={list:[],prog:{}});
 const save=()=>{try{localStorage.setItem('aurore.tg.v1',JSON.stringify(S))}catch(e){}};
-let ALL=[],CH=[],items=[],sel=0,view='accueil';
+let ALL=[],CH=[],items=[],sel=0,view='accueil',ADMIN=false;
 const find=id=>ALL.find(x=>x.id===id);
 
 async function api(path,opt){const r=await fetch(path,opt);let j=null;try{j=await r.json()}catch(e){}if(!r.ok)throw new Error((j&&j.error)||('Erreur '+r.status));return j}
@@ -194,13 +202,14 @@ const fmt=s=>{s=Math.floor(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/
 const human=b=>b>1e9?(b/1e9).toFixed(1).replace('.',',')+' Go':Math.round(b/1e6)+' Mo';
 const day=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'';
 function ph(x,big){let h=0;for(const c of x.id)h=h*31+c.charCodeAt(0)|0;const p=PAL[Math.abs(h)%PAL.length];return`<span class="ph" style="background:radial-gradient(circle at 70% 30%,${p[1]} 0 18%,transparent 19%),linear-gradient(160deg,${p[0]},#05080a);${big?'font-size:0':''}">${big?'':esc(x.title)}</span>`}
-const img=(x,big)=>x.hasThumb?`<img src="/api/thumb/${x.channel}/${x.msg}" alt="" loading="lazy" onerror="this.outerHTML=''">${''}`:ph(x,big);
+const img=(x,big)=>x.hasThumb?`<img src="${esc(x.thumb||`/api/thumb/${x.channel}/${x.msg}`)}" alt="" loading="lazy" onerror="this.outerHTML=''">`:ph(x,big);
 const pct=x=>{const p=U().prog[x.id];return p&&p.d?Math.min(100,Math.round(p.t/p.d*100)):0};
 const tick=()=>$('clock').textContent=new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,15000);
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
 
 async function load(refresh){
- try{const d=await api('/api/catalog'+(refresh?'?refresh=1':''));ALL=d.items;CH=d.channels;route()}
+ try{const d=await api('/api/catalog'+(refresh?'?refresh=1':''));ALL=d.items;CH=d.channels;ADMIN=!!d.admin;
+  $('dRef').hidden=!ADMIN;$('dChan').classList.toggle('on',ADMIN);$('dChan').setAttribute('aria-label',ADMIN?'Gérer les chaînes':'Administration');route()}
  catch(e){$('info').innerHTML=`<h1>Serveur injoignable</h1><p>${esc(e.message)}</p><div class="acts"><button class="btn pri" id="retry">Réessayer</button></div>`;$('retry').onclick=()=>load()}}
 
 function tabs(){$('tabs').innerHTML=[['accueil','Accueil'],['ma-liste','Ma liste'],...CH.map(c=>['ch-'+c.key,c.title])].map(([h,l])=>`<a href="#${esc(h)}"${view===h?' aria-current="page"':''}>${esc(l)}</a>`).join('')}
@@ -214,7 +223,9 @@ function render(){
  tabs();items=listFor(view);if(sel>=items.length)sel=0;
  const ch=CH.find(c=>'ch-'+c.key===view);
  $('rowt').textContent=view==='ma-liste'?'Ma liste':ch?`${ch.title} · ${items.length} vidéos`:'Reprendre et récemment publiées';
- if(!CH.length){$('bg').innerHTML='';$('row').innerHTML='';$('info').innerHTML=`<h1>Ajoutez votre première chaîne</h1><p>Collez le lien de votre chaîne Telegram : ses vidéos apparaîtront ici, prêtes à être regardées.</p><div class="acts"><button class="btn pri" id="go">${IC.plus}Ajouter une chaîne</button></div>`;$('go').onclick=openChannels;return}
+ if(!CH.length){$('bg').innerHTML='';$('row').innerHTML='';
+  if(ADMIN){$('info').innerHTML=`<h1>Ajoutez votre première chaîne</h1><p>Collez le lien de votre chaîne Telegram : ses vidéos apparaîtront ici pour tous les visiteurs.</p><div class="acts"><button class="btn pri" id="go">${IC.plus}Ajouter une chaîne</button></div>`;$('go').onclick=openChannels}
+  else $('info').innerHTML='<h1>Bientôt disponible</h1><p>Aucune vidéo n’a encore été publiée. Revenez un peu plus tard.</p>';return}
  if(!items.length){$('row').innerHTML=`<div class="empty">${view==='ma-liste'?'Votre liste est vide. Ajoutez une vidéo avec le bouton « Ma liste ».':'Aucune vidéo trouvée dans cette chaîne.'}</div>`;$('info').innerHTML='';$('bg').innerHTML='';return}
  $('row').innerHTML=items.map((x,i)=>{const p=pct(x);return`<button class="tile${i===sel?' on':''}" role="option" aria-selected="${i===sel}" data-i="${i}" aria-label="${esc(x.title)}">${img(x)}${x.duration?`<span class="dur">${fmt(x.duration)}</span>`:''}${p?`<span class="bar"><i style="width:${p}%"></i></span>`:''}<span class="cap">${p?`<span class="pc">${p}%</span><br><span class="st">En cours</span><br><span class="rs">▶ Reprendre</span>`:`<span class="rs">${esc(x.channelTitle)}</span>`}</span></button>`}).join('');
  focusItem(sel,false)}
@@ -223,7 +234,7 @@ function focusItem(i,scroll=true){
  sel=i;const x=items[i];if(!x)return;
  document.querySelectorAll('#row .tile').forEach((t,j)=>{t.classList.toggle('on',j===i);t.setAttribute('aria-selected',j===i)});
  const inL=U().list.includes(x.id),p=pct(x);
- $('info').innerHTML=`<h1>${esc(x.title)}</h1><div class="meta"><span class="m">${esc(x.channelTitle)}</span><span>${day(x.date)}</span>${x.duration?`<span>${fmt(x.duration)}</span>`:''}<span>${human(x.size)}</span>${x.views?`<span>${x.views.toLocaleString('fr-FR')} vues</span>`:''}</div>${x.text&&x.text!==x.title?`<p>${esc(x.text)}</p>`:''}<div class="acts"><button class="btn pri" id="iPlay">${IC.play}${p?'Reprendre':'Lecture'}</button><button class="btn" id="iList">${inL?IC.check:IC.plus}Ma liste</button><button class="btn" id="iInfo">${IC.info}Détails</button></div>`;
+ $('info').innerHTML=`<h1>${esc(x.title)}</h1><div class="meta"><span class="m">${esc(x.channelTitle)}</span><span>${x.year||day(x.date)}</span>${x.duration?`<span>${fmt(x.duration)}</span>`:''}${x.size?`<span>${human(x.size)}</span>`:''}${x.views?`<span>${x.views.toLocaleString('fr-FR')} vues</span>`:''}</div>${x.text&&x.text!==x.title?`<p>${esc(x.text)}</p>`:''}<div class="acts"><button class="btn pri" id="iPlay">${IC.play}${p?'Reprendre':'Lecture'}</button><button class="btn" id="iList">${inL?IC.check:IC.plus}Ma liste</button><button class="btn" id="iInfo">${IC.info}Détails</button></div>`;
  $('iPlay').onclick=()=>play(x);$('iList').onclick=()=>toggleList(x);$('iInfo').onclick=()=>openDetail(x);
  $('bg').innerHTML=img(x,1);
  if(scroll){const t=document.querySelector(`#row .tile[data-i="${i}"]`);t&&t.scrollIntoView({behavior:'smooth',inline:'nearest',block:'nearest'})}}
@@ -239,11 +250,11 @@ document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeAll);
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&o.id!=='profiles')closeAll()}));
 
 function openDetail(x){const inL=U().list.includes(x.id);
- $('dcontent').innerHTML=`<div class="dhero">${img(x,1)}</div><div class="dbody"><h2>${esc(x.title)}</h2><div class="meta"><span class="m">${esc(x.channelTitle)}</span><span>${day(x.date)}</span>${x.duration?`<span>${fmt(x.duration)}</span>`:''}<span>${human(x.size)}</span></div><div class="acts"><button class="btn pri" id="dp">${IC.play}${pct(x)?'Reprendre':'Lecture'}</button><button class="btn" id="dl">${inL?IC.check:IC.plus}Ma liste</button></div>${x.text?`<p>${esc(x.text)}</p>`:''}</div>`;
+ $('dcontent').innerHTML=`<div class="dhero">${img(x,1)}</div><div class="dbody"><h2>${esc(x.title)}</h2><div class="meta"><span class="m">${esc(x.channelTitle)}</span><span>${x.year||day(x.date)}</span>${x.duration?`<span>${fmt(x.duration)}</span>`:''}${x.size?`<span>${human(x.size)}</span>`:''}</div><div class="acts"><button class="btn pri" id="dp">${IC.play}${pct(x)?'Reprendre':'Lecture'}</button><button class="btn" id="dl">${inL?IC.check:IC.plus}Ma liste</button></div>${x.text?`<p>${esc(x.text)}</p>`:''}${x.source?`<p class="hint">Film du domaine public, diffusé depuis <a href="${esc(x.source)}" target="_blank" rel="noopener" style="color:var(--cy)">Internet Archive</a>.</p>`:''}</div>`;
  $('dp').onclick=()=>play(x);$('dl').onclick=()=>{toggleList(x);openDetail(x)};open('detail')}
 
 /* chaînes */
-function renderCh(){$('chl').innerHTML=CH.length?CH.map(c=>`<li><span><b>${esc(c.title)}</b><br><small>${esc(c.username?'@'+c.username:'Chaîne privée')} · ${ALL.filter(x=>x.channel===c.key).length} vidéos</small></span><button class="btn" data-del="${esc(c.key)}">Retirer</button></li>`).join(''):'<li><span class="hint">Aucune chaîne pour l’instant.</span></li>'}
+function renderCh(){const T=CH.filter(c=>!c.free);$('chl').innerHTML=T.length?T.map(c=>`<li><span><b>${esc(c.title)}</b><br><small>${esc(c.username?'@'+c.username:'Chaîne privée')} · ${ALL.filter(x=>x.channel===c.key).length} vidéos</small></span><button class="btn" data-del="${esc(c.key)}">Retirer</button></li>`).join(''):'<li><span class="hint">Aucune chaîne pour l’instant.</span></li>'}
 function openChannels(){$('err').textContent='';renderCh();open('channels');setTimeout(()=>$('link').focus(),50)}
 $('addf').onsubmit=async e=>{e.preventDefault();const link=$('link').value.trim();if(!link)return;$('addb').disabled=true;$('addb').textContent='Ajout…';$('err').textContent='';
  try{const c=await api('/api/channels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link})});$('link').value='';await load();renderCh();toast(`« ${c.title} » ajoutée`)}catch(er){$('err').textContent=er.message}
@@ -262,13 +273,18 @@ function setAv(){const p=PR.find(q=>q.n===S.p)||PR[0];$('av').textContent=p.n[0]
 
 $('dHome').onclick=()=>{location.hash='accueil'};$('dList').onclick=()=>{location.hash='ma-liste'};
 $('dSearch').onclick=()=>{open('search');doSearch();setTimeout(()=>$('q').focus(),50)};
-$('dChan').onclick=openChannels;$('dProf').onclick=()=>open('profiles');
+$('dChan').onclick=()=>{if(ADMIN)openChannels();else{$('lerr').textContent='';open('login');setTimeout(()=>$('pw').focus(),50)}};
+$('dProf').onclick=()=>open('profiles');
+$('logf').onsubmit=async e=>{e.preventDefault();$('logb').disabled=true;$('lerr').textContent='';
+ try{await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('pw').value})});$('pw').value='';await load();openChannels();toast('Connecté en administrateur')}catch(er){$('lerr').textContent=er.message}
+ $('logb').disabled=false};
+$('logout').onclick=async()=>{try{await api('/api/admin/logout',{method:'POST'})}catch(e){}closeAll();await load();toast('Déconnecté')};
 $('dRef').onclick=async()=>{toast('Actualisation…');await load(1);toast(ALL.length+' vidéos')};
 
 /* lecteur */
 const vid=$('vid'),P=$('player');let cur=null,list=[],idle;
 function play(x){closeAll();cur=x;list=items.includes(x)?items:ALL;const pr=U().prog[x.id];
- vid.src=`/api/stream/${x.channel}/${x.msg}`;$('pTitle').textContent=x.title;$('pSub').textContent=x.channelTitle;
+ vid.src=x.src||`/api/stream/${x.channel}/${x.msg}`;$('pTitle').textContent=x.title;$('pSub').textContent=x.channelTitle;
  $('pNext').style.display=list.indexOf(x)<list.length-1?'':'none';P.classList.add('open','wait');
  vid.onloadedmetadata=()=>{if(pr&&pr.d&&pr.t<vid.duration-5)vid.currentTime=pr.t;vid.play().catch(()=>{})};wake()}
 function closePlayer(){vid.pause();saveProg();vid.removeAttribute('src');vid.load();P.classList.remove('open');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});render()}
