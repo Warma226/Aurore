@@ -113,6 +113,7 @@ code{background:var(--p2);padding:1px 6px;border-radius:4px;font-size:13px;overf
   <a href="#categories">Catégories</a>
   <a href="#une">À la une et Top 10</a>
   <a href="#direct">En direct</a>
+  <a href="#sources">Sources</a>
   <a href="#telegram">Telegram</a>
   <a href="#apparence">Apparence</a>
   <a href="#apercu">Aperçu</a>
@@ -162,13 +163,13 @@ function start(){$('login').hidden=true;$('app').hidden=false;route()}
 /* ---------- pages ---------- */
 addEventListener('hashchange',route);
 function route(){const h=location.hash.slice(1)||'tableau';document.querySelectorAll('.side a[href^="#"]').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
- ({tableau,catalogue,categories,une,direct,telegram,apparence,apercu}[h]||tableau)()}
+ ({tableau,catalogue,sources,categories,une,direct,telegram,apparence,apercu}[h]||tableau)()}
 const M=h=>{$('main').innerHTML=h};
 const catName=id=>(C.categories.find(c=>c.id===id)||{}).nom||id;
 
 function tableau(){const vis=C.titres.filter(t=>!t.masque).length;
  M(`<h1>Tableau de bord</h1><p class="sub">${esc(C.site?.nom||'Aurore')} · <a href="./" target="_blank" rel="noopener" style="color:var(--acc)">voir le site public</a></p>
- <div class="kpis"><div class="card kpi"><b>${vis}</b><span>titres visibles</span></div><div class="card kpi"><b>${C.titres.length-vis}</b><span>titres masqués</span></div><div class="card kpi"><b>${C.categories.length}</b><span>catégories</span></div><div class="card kpi"><b>${C.direct.filter(d=>d.actif).length}</b><span>chaînes en direct</span></div><div class="card kpi"><b>${(C.telegram||[]).length}</b><span>vidéos Telegram</span></div></div>
+ <div class="kpis"><div class="card kpi"><b>${vis}</b><span>titres visibles</span></div><div class="card kpi"><b>${C.titres.length-vis}</b><span>titres masqués</span></div><div class="card kpi"><b>${C.categories.length}</b><span>catégories</span></div><div class="card kpi"><b>${C.direct.filter(d=>d.actif).length}</b><span>chaînes en direct</span></div><div class="card kpi"><b>${(C.sources||[]).length}</b><span>sources ajoutées</span></div><div class="card kpi"><b>${(C.telegram||[]).length}</b><span>vidéos Telegram</span></div></div>
  <div class="card"><h3 style="margin-top:0">Raccourcis</h3><div class="bar"><button class="btn pri" id="qa">+ Ajouter un film</button><a class="btn" href="#direct">+ Ajouter une chaîne en direct</a><a class="btn" href="#une">Changer la une</a><a class="btn" href="#apparence">Couleur et nom</a></div>
  <p class="sub" style="margin:0">Chaque modification est d’abord un brouillon. Cliquez sur <b>Publier sur le site</b> (menu de gauche) pour la mettre en ligne.</p></div>`);
  $('qa').onclick=()=>editTitle(null)}
@@ -259,6 +260,60 @@ function direct(){
  $('dl').onchange=e=>{const i=e.target.dataset.a;if(i!==undefined){C.direct[i].actif=e.target.checked;ch()}};
  $('dl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=C.direct;
   if(b.dataset.u>0){const i=+b.dataset.u;[a[i-1],a[i]]=[a[i],a[i-1]]}else if(b.dataset.d!==undefined&&+b.dataset.d<a.length-1){const i=+b.dataset.d;[a[i+1],a[i]]=[a[i],a[i+1]]}else if(b.dataset.x!==undefined)a.splice(+b.dataset.x,1);
+  ch();draw()}}
+
+/* ---------- Sources : liens YouTube, Internet Archive, Telegram ---------- */
+const DROITS={officiel:'Publié par l’ayant droit (chaîne officielle du studio, du réalisateur ou du diffuseur)','domaine-public':'Domaine public','licence-libre':'Licence libre (Creative Commons…)','mon-contenu':'Mon propre contenu'};
+const TYPES={'youtube-video':'Vidéo YouTube','youtube-playlist':'Playlist YouTube','youtube-chaine':'Chaîne YouTube',archive:'Internet Archive',telegram:'Message Telegram'};
+function parseLink(u){u=u.trim();let m;
+ if(m=u.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/))return{type:'youtube-video',ref:m[1]};
+ if(m=u.match(/youtube\.com\/.*[?&]list=([\w-]{10,})/))return{type:'youtube-playlist',ref:m[1]};
+ if(m=u.match(/youtube\.com\/channel\/(UC[\w-]{22})/))return{type:'youtube-chaine',ref:m[1]};
+ if(/youtube\.com\/@/.test(u))return{err:'Pour une chaîne YouTube, collez l’adresse avec son identifiant : youtube.com/channel/UC… (sur la chaîne : À propos, Partager la chaîne, Copier l’ID).'};
+ if(m=u.match(/archive\.org\/(?:details|embed)\/([\w.-]+)/))return{type:'archive',ref:m[1]};
+ if(m=u.match(/t\.me\/(?:s\/)?([A-Za-z]\w{3,})\/(\d+)/))return{type:'telegram',ref:m[1]+'/'+m[2]};
+ if(/t\.me\//.test(u))return{err:'Collez le lien d’un message vidéo précis (https://t.me/chaine/123), pas celui de la chaîne entière.'};
+ return{err:'Lien non reconnu. Formats acceptés : YouTube (vidéo, playlist, chaîne), Internet Archive, message Telegram public.'}}
+async function autoInfo(p,url){try{
+ if(p.type==='archive'){const j=await(await fetch('https://archive.org/metadata/'+p.ref)).json();const m=j.metadata||{};const d=document.createElement('div');d.innerHTML=[].concat(m.description||'').join(' ');return{titre:[].concat(m.title||'')[0],resume:d.textContent.replace(/\s+/g,' ').trim().slice(0,400),annee:String(m.year||m.date||'').slice(0,4)}}
+ if(p.type.startsWith('youtube')){for(const e of['https://www.youtube.com/oembed?format=json&url=','https://noembed.com/embed?url=']){try{const j=await(await fetch(e+encodeURIComponent(url))).json();if(j.title)return{titre:j.title,auteur:j.author_name,thumb:j.thumbnail_url}}catch(er){}}}
+}catch(e){}return{}}
+function sources(){C.sources=C.sources||[];
+ M(`<h1>Sources</h1><p class="sub">Ajoutez des vidéos en collant leur lien : vidéo, playlist ou chaîne YouTube, fiche Internet Archive, message Telegram public. Elles apparaissent sur le site dans la catégorie choisie.</p>
+ <div class="card" style="margin-bottom:18px"><div class="fg">
+  <label class="full">Lien<div style="display:flex;gap:8px"><input type="url" id="sl" placeholder="https://www.youtube.com/watch?v=…"><button class="btn" id="sr" type="button">Analyser</button></div></label>
+  <div class="full" id="sinfo" class="sub"></div>
+  <label>Titre<input type="text" id="st"></label>
+  <label>Catégorie<select id="sc"><option value="sources">Nouveautés</option>${C.categories.map(c=>`<option value="${esc(c.id)}">${esc(c.nom)}</option>`).join('')}</select></label>
+  <label>Année<input type="number" id="sy" min="1880" max="2100"></label>
+  <label>Âge conseillé<select id="sa">${['Tous','12+','16+','18+'].map(a=>`<option>${a}</option>`).join('')}</select></label>
+  <label class="full">Résumé<textarea id="sd"></textarea></label>
+  <label class="full">D’où viennent les droits de diffusion ?<select id="sdr"><option value="">Choisir…</option>${Object.entries(DROITS).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+  <label class="full" style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" id="sok" style="margin-top:4px"> Je confirme que cette vidéo est diffusée par son ayant droit ou que j’ai le droit de la diffuser. Les copies non autorisées de films, séries ou chaînes payantes sont interdites.</label>
+ </div><div class="bar" style="margin-top:12px"><button class="btn pri" id="sadd">Ajouter la source</button><span class="err" id="serr"></span></div></div>
+ <div class="bar"><input type="text" id="sf" placeholder="Filtrer…" style="max-width:280px" aria-label="Filtrer les sources"></div>
+ <div class="list" id="slist"></div>`);
+ let cur=null;
+ const analyse=async()=>{const u=$('sl').value.trim();$('serr').textContent='';cur=null;if(!u){$('sinfo').innerHTML='';return}const p=parseLink(u);
+  if(p.err){$('sinfo').innerHTML=`<p class="err" style="margin:0">${esc(p.err)}</p>`;return}
+  if(C.sources.some(x=>x.type===p.type&&x.ref===p.ref)){$('sinfo').innerHTML='<p class="err" style="margin:0">Cette source est déjà dans la liste.</p>';return}
+  cur={...p,url:u};$('sinfo').innerHTML=`<p class="sub" style="margin:0">Type détecté : <b>${TYPES[p.type]}</b>. Recherche du titre…</p>`;
+  const i=await autoInfo(p,u);if(cur?.ref!==p.ref)return;cur.thumb=p.type==='youtube-video'?`https://i.ytimg.com/vi/${p.ref}/hqdefault.jpg`:(i.thumb||'');
+  if(i.titre&&!$('st').value)$('st').value=i.titre.slice(0,90);if(i.resume&&!$('sd').value)$('sd').value=i.resume;if(/^\d{4}$/.test(i.annee||'')&&!$('sy').value)$('sy').value=i.annee;
+  $('sinfo').innerHTML=`<div style="display:flex;gap:12px;align-items:center">${cur.thumb?`<img src="${esc(cur.thumb)}" alt="" style="width:160px;aspect-ratio:16/9;object-fit:cover;border-radius:8px">`:''}<p class="sub" style="margin:0">Type : <b>${TYPES[p.type]}</b>${i.auteur?`<br>Publié par : <b>${esc(i.auteur)}</b>. Vérifiez que c’est bien la chaîne officielle.`:''}</p></div>`};
+ $('sr').onclick=analyse;$('sl').onchange=analyse;
+ $('sadd').onclick=()=>{if(!cur){$('serr').textContent='Collez un lien puis cliquez sur Analyser.';return}
+  if(!$('st').value.trim()){$('serr').textContent='Le titre est obligatoire.';return}
+  if(!$('sdr').value){$('serr').textContent='Indiquez d’où viennent les droits de diffusion.';return}
+  if(!$('sok').checked){$('serr').textContent='Cochez la confirmation des droits.';return}
+  C.sources.unshift({id:Date.now().toString(36),type:cur.type,ref:cur.ref,url:cur.url,thumb:cur.thumb||'',titre:$('st').value.trim(),cat:$('sc').value,annee:+$('sy').value||'',age:$('sa').value,resume:$('sd').value.trim(),droits:$('sdr').value,confirme:new Date().toLocaleDateString('fr-FR'),actif:true});
+  ch();sources();toast('Source ajoutée (brouillon). Pensez à publier.')};
+ const draw=()=>{const q=($('sf').value||'').toLowerCase();$('slist').innerHTML=C.sources.filter(x=>!q||(x.titre+' '+x.url).toLowerCase().includes(q)).map(x=>{const i=C.sources.indexOf(x);return`<div class="li">${x.thumb?`<img src="${esc(x.thumb)}" alt="" style="width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:6px">`:`<span class="n">${i+1}</span>`}<div class="grow"><b>${esc(x.titre)}</b><br><small style="color:var(--mut)">${TYPES[x.type]} · ${esc(x.cat==='sources'?'Nouveautés':catName(x.cat))} · ${esc(DROITS[x.droits]?.split(' (')[0]||'')} · ajouté le ${esc(x.confirme||'')}</small><br><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--mut);font-size:13px;overflow-wrap:anywhere">${esc(x.url)}</a></div><label style="display:flex;gap:6px;align-items:center;font-weight:500"><input type="checkbox" data-a="${i}"${x.actif!==false?' checked':''}> Visible</label><div class="mv"><button data-u="${i}" aria-label="Monter">↑</button><button data-d="${i}" aria-label="Descendre">↓</button><button data-x="${i}" aria-label="Supprimer">✕</button></div></div>`}).join('')||'<p class="sub">Aucune source pour l’instant.</p>'};
+ draw();$('sf').oninput=draw;
+ $('slist').onchange=e=>{const i=e.target.dataset.a;if(i!==undefined){C.sources[i].actif=e.target.checked;ch()}};
+ $('slist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=C.sources;
+  if(b.dataset.u>0){const i=+b.dataset.u;[a[i-1],a[i]]=[a[i],a[i-1]]}else if(b.dataset.d!==undefined&&+b.dataset.d<a.length-1){const i=+b.dataset.d;[a[i+1],a[i]]=[a[i],a[i+1]]}
+  else if(b.dataset.x!==undefined){if(!b.dataset.c){b.dataset.c=1;b.textContent='?';b.title='Cliquez encore pour supprimer';return}a.splice(+b.dataset.x,1)}
   ch();draw()}}
 
 function telegram(){C.telegram=C.telegram||[];
