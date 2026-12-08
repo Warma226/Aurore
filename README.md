@@ -9,6 +9,22 @@ Telegram stocke les fichiers. Le serveur Aurore les lit avec votre compte et les
 
 > À utiliser avec vos propres chaînes ou avec des vidéos que vous avez le droit de diffuser.
 
+## Version GitHub Pages (gratuite, sans serveur)
+
+Le dossier `docs/` contient une version d'Aurore qui fonctionne sans serveur. Pour l'activer, une seule manipulation :
+
+1. Sur GitHub, ouvrez le dépôt, puis **Settings** et **Pages**.
+2. Dans **Source**, choisissez **Deploy from a branch**. Sélectionnez la branche **main** et le dossier **/docs**, puis cliquez sur **Save**.
+3. Une à deux minutes plus tard, le site est en ligne à l'adresse **https://warma226.github.io/Aurore/**.
+
+Ce que contient cette version :
+
+- Les films du domaine public d'Internet Archive, chargés directement, avec la reprise de lecture.
+- Les vidéos de vos chaînes Telegram **publiques**. Pour les ajouter, ouvrez `docs/telegram.json` sur GitHub, cliquez sur le crayon ✏️, collez les liens des messages vidéo (`https://t.me/ma_chaine/12`), puis cliquez sur **Commit changes**. Elles se lisent avec le lecteur officiel de Telegram.
+- La version GitHub Pages ne peut pas lire les chaînes privées, ni lister automatiquement les vidéos d'une chaîne. Pour cela, il faut la version serveur (Render ou VPS, ci-dessous).
+
+À n'utiliser qu'avec vos propres chaînes ou des contenus dont vous avez les droits de diffusion.
+
 ## Mise en ligne gratuite en 5 minutes, sans code
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Warma226/Aurore)
