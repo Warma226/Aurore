@@ -9,11 +9,38 @@ Telegram stocke les fichiers. Le serveur Aurore les lit avec votre compte et les
 
 > À utiliser avec vos propres chaînes ou avec des vidéos que vous avez le droit de diffuser.
 
+## Mise en ligne gratuite en 5 minutes, sans code
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Warma226/Aurore)
+
+1. Créez un compte gratuit sur [render.com](https://render.com) avec « Sign in with GitHub ».
+2. Cliquez sur le bouton **Deploy to Render** ci-dessus.
+3. Render demande quelques réglages. Remplissez seulement **ADMIN_PASSWORD** (votre mot de passe d'administrateur) et laissez les autres vides pour l'instant. Cliquez sur **Apply** / **Deploy**.
+4. Après 3 à 5 minutes, Render affiche l'adresse de votre site, du type `https://aurore-xxxx.onrender.com`. Les films du domaine public y sont déjà visibles.
+
+### Brancher votre Telegram (une seule fois)
+
+1. Sur [my.telegram.org](https://my.telegram.org), connectez-vous avec votre numéro. Ouvrez **API development tools**, créez une application (n'importe quel nom), puis notez l'`api_id` et l'`api_hash`.
+2. Dans Render, ouvrez votre service, puis l'onglet **Environment**. Collez-les dans `TG_API_ID` et `TG_API_HASH`, puis cliquez sur **Save**. Le site redémarre tout seul.
+3. Sur votre site, cliquez sur le **cadenas** du dock, entrez votre mot de passe administrateur, puis suivez **Connectez votre compte Telegram** : votre numéro, puis le code reçu dans Telegram.
+4. Le site affiche un long code de session. Copiez-le dans Render, onglet **Environment**, champ `TG_SESSION`, puis cliquez sur **Save**. Ainsi, la connexion survit aux redémarrages.
+5. Ajoutez vos chaînes avec le cadenas. Leur liste est gardée dans vos « Messages enregistrés » Telegram, et elle n'est donc jamais perdue.
+
+**Bon à savoir sur l'offre gratuite de Render :**
+
+- Le site s'endort après 15 minutes sans visite. La visite suivante attend environ une minute pendant qu'il se réveille.
+- Les vidéos Telegram passent par Render, donc leur lecture consomme le quota gratuit de bande passante.
+- Les films du domaine public, eux, sont lus directement depuis Internet Archive et ne consomment rien.
+
+Pour un site toujours éveillé, il existe deux solutions : l'offre payante de Render, ou un VPS (voir plus bas).
+
 ## Films gratuits inclus
 
 Dès le premier lancement, Aurore affiche des films du **domaine public** venant d'[Internet Archive](https://archive.org) : classiques, films noirs, science-fiction et épouvante anciens. Ils sont libres de droits et gratuits, et se lisent directement depuis Internet Archive, sans passer par Telegram ni consommer la bande passante de votre VPS.
 
 Vous choisissez les collections dans `.env` (`FREE_SOURCES`). Chaque collection apparaît comme un onglet. Pour en trouver d'autres, cherchez sur archive.org : l'identifiant d'une collection est la fin de son adresse, `archive.org/details/IDENTIFIANT`.
+
+## Installation sur votre propre VPS (option avancée)
 
 ## 1. Ce qu'il vous faut
 

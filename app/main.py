@@ -22,7 +22,8 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from telethon import TelegramClient, functions, types
-from telethon.errors import RPCError
+from telethon.errors import RPCError, SessionPasswordNeededError
+from telethon.sessions import StringSession
 from telethon.tl.types import InputMessagesFilterVideo
 
 API_ID = int(os.environ.get("TG_API_ID", "0"))
@@ -53,14 +54,34 @@ STATIC = Path(__file__).parent / "static"
 
 CHUNK = 512 * 1024  # taille de bloc maximale acceptée par Telegram
 
-client = TelegramClient(str(DATA / "aurore"), API_ID, API_HASH)
+SESSION_FILE = DATA / "session.txt"
+TG_ENABLED = bool(API_ID and API_HASH)
+
+
+def _session_str() -> str:
+    env = os.environ.get("TG_SESSION", "").strip()
+    if env:
+        return env
+    try:
+        return SESSION_FILE.read_text().strip()
+    except FileNotFoundError:
+        return ""
+
+
+client = TelegramClient(StringSession(_session_str()), API_ID or 1, API_HASH or "x")
+TG = {"ok": False, "me": "", "phone": "", "hash": ""}
+CONFIG_TAG = "#aurore-config"
 
 # ---------- administration ----------
 SECRET_FILE = DATA / "secret.key"
-if not SECRET_FILE.exists():
-    SECRET_FILE.write_bytes(secrets.token_bytes(32))
+if os.environ.get("SECRET_KEY"):
+    _key = os.environ["SECRET_KEY"].encode()
+else:
+    if not SECRET_FILE.exists():
+        SECRET_FILE.write_bytes(secrets.token_bytes(32))
+    _key = SECRET_FILE.read_bytes()
 # Changer ADMIN_PASSWORD déconnecte toutes les sessions administrateur existantes
-SECRET = SECRET_FILE.read_bytes() + ADMIN_PASSWORD.encode()
+SECRET = _key + ADMIN_PASSWORD.encode()
 COOKIE = "aurore_admin"
 _attempts: dict[str, list[float]] = {}
 
@@ -106,6 +127,49 @@ def save_channels(chs: list[dict]) -> None:
     tmp = CHANNELS_FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(chs, ensure_ascii=False, indent=2), "utf-8")
     tmp.replace(CHANNELS_FILE)
+
+
+# Les hébergeurs gratuits effacent leurs fichiers à chaque redémarrage : la liste des chaînes
+# est donc aussi gardée dans vos « Messages enregistrés » Telegram, et relue au démarrage.
+async def _config_msg():
+    async for m in client.iter_messages("me", search=CONFIG_TAG, limit=10):
+        if (m.message or "").startswith(CONFIG_TAG):
+            return m
+    return None
+
+
+async def tg_load_channels() -> None:
+    m = await _config_msg()
+    if m:
+        try:
+            save_channels(json.loads(m.message[len(CONFIG_TAG):]))
+        except ValueError:
+            pass
+
+
+async def tg_save_channels(chs: list[dict]) -> None:
+    save_channels(chs)
+    text = CONFIG_TAG + "\n" + json.dumps(chs, ensure_ascii=False)
+    try:
+        m = await _config_msg()
+        if m:
+            await client.edit_message("me", m, text)
+        else:
+            await client.send_message("me", text)
+    except RPCError as e:
+        print(f"[aurore] sauvegarde Telegram impossible : {e}")
+
+
+async def tg_ready() -> None:
+    me = await client.get_me()
+    TG.update(ok=True, me=me.first_name or me.username or "")
+    await tg_load_channels()
+    print(f"[aurore] connecté à Telegram en tant que {TG['me']}")
+
+
+def require_tg() -> None:
+    if not TG["ok"]:
+        raise HTTPException(503, "Telegram n'est pas encore connecté (Administration > Connecter Telegram).")
 
 
 async def resolve_link(link: str):
@@ -191,7 +255,7 @@ async def build_catalog() -> list[dict]:
             free = await build_free(http)
     else:
         free = []
-    for ch in load_channels():
+    for ch in (load_channels() if TG["ok"] else []):
         try:
             entity = await client.get_entity(ch["id"])
             async for msg in client.iter_messages(entity, limit=VIDEOS_PER_CHANNEL, filter=InputMessagesFilterVideo):
@@ -228,6 +292,7 @@ async def catalog(force=False) -> list[dict]:
 
 
 async def get_msg(chan_key: str, msg_id: int):
+    require_tg()
     key = f"{chan_key}:{msg_id}"
     hit = _msgs.get(key)
     if hit and time.time() - hit[0] < 3600:  # les références de fichier expirent, on les rafraîchit
@@ -246,15 +311,20 @@ async def get_msg(chan_key: str, msg_id: int):
 # ---------- application ----------
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if not API_ID or not API_HASH:
-        raise SystemExit("TG_API_ID et TG_API_HASH manquent dans le fichier .env")
-    await client.connect()
-    if not await client.is_user_authorized():
-        raise SystemExit("Session Telegram absente. Lancez d'abord : docker compose run --rm aurore python login.py")
-    me = await client.get_me()
-    print(f"[aurore] connecté à Telegram en tant que {me.first_name}")
+    if TG_ENABLED:
+        try:
+            await client.connect()
+            if await client.is_user_authorized():
+                await tg_ready()
+            else:
+                print("[aurore] Telegram pas encore connecté : ouvrez Administration sur le site.")
+        except (RPCError, OSError) as e:
+            print(f"[aurore] connexion Telegram impossible : {e}")
+    else:
+        print("[aurore] TG_API_ID / TG_API_HASH absents : seuls les films libres sont affichés.")
     yield
-    await client.disconnect()
+    if TG_ENABLED:
+        await client.disconnect()
 
 
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
@@ -284,7 +354,7 @@ async def health():
 @app.get("/api/catalog")
 async def api_catalog(request: Request, refresh: int = 0):
     admin = is_admin(request)
-    chans = [public_channel(c) for c in load_channels()]
+    chans = [public_channel(c) for c in load_channels()] if TG["ok"] else []
     chans += [{"key": c["key"], "title": c["title"], "free": True} for c in free_channels()]
     return {"admin": admin, "channels": chans,
             "items": await catalog(force=bool(refresh) and admin)}
@@ -311,6 +381,61 @@ async def api_login(request: Request):
     return resp
 
 
+@app.get("/api/admin/tg")
+async def api_tg_status(request: Request):
+    require_admin(request)
+    return {"enabled": TG_ENABLED, "connected": TG["ok"], "me": TG["me"]}
+
+
+@app.post("/api/admin/tg/code")
+async def api_tg_code(request: Request):
+    require_admin(request)
+    if not TG_ENABLED:
+        raise HTTPException(400, "Ajoutez d'abord TG_API_ID et TG_API_HASH dans les réglages de l'hébergeur.")
+    phone = re.sub(r"[^\d+]", "", str((await request.json()).get("phone", "")))
+    if len(phone) < 8:
+        raise HTTPException(400, "Numéro invalide. Format international, par exemple +22670000000.")
+    if not client.is_connected():
+        await client.connect()
+    try:
+        sent = await client.send_code_request(phone)
+    except RPCError as e:
+        raise HTTPException(400, f"Telegram refuse l'envoi du code ({e.__class__.__name__}).")
+    TG.update(phone=phone, hash=sent.phone_code_hash)
+    return {"ok": True}
+
+
+@app.post("/api/admin/tg/signin")
+async def api_tg_signin(request: Request):
+    require_admin(request)
+    body = await request.json()
+    code, pw = str(body.get("code", "")).strip(), str(body.get("password", ""))
+    try:
+        if code:
+            try:
+                await client.sign_in(TG["phone"], code, phone_code_hash=TG["hash"])
+            except SessionPasswordNeededError:
+                if not pw:
+                    return {"needPassword": True}
+                await client.sign_in(password=pw)
+        elif pw:
+            await client.sign_in(password=pw)
+        else:
+            raise HTTPException(400, "Entrez le code reçu dans Telegram.")
+    except SessionPasswordNeededError:
+        return {"needPassword": True}
+    except RPCError as e:
+        raise HTTPException(400, f"Connexion refusée ({e.__class__.__name__}). Vérifiez le code ou le mot de passe.")
+    session = StringSession.save(client.session)
+    try:
+        SESSION_FILE.write_text(session)
+    except OSError:
+        pass
+    await tg_ready()
+    await catalog(force=True)
+    return {"ok": True, "me": TG["me"], "session": session}
+
+
 @app.post("/api/admin/logout")
 async def api_logout():
     resp = JSONResponse({"ok": True})
@@ -321,12 +446,14 @@ async def api_logout():
 @app.get("/api/channels")
 async def api_channels(request: Request):
     require_admin(request)
+    require_tg()
     return load_channels()
 
 
 @app.post("/api/channels")
 async def api_add_channel(request: Request):
     require_admin(request)
+    require_tg()
     body = await request.json()
     link = str(body.get("link", ""))[:300]
     try:
@@ -345,7 +472,7 @@ async def api_add_channel(request: Request):
         raise HTTPException(409, "Cette chaîne est déjà dans la liste.")
     chs.append({"key": key, "id": int(f"-100{entity.id}"), "title": entity.title,
                 "username": entity.username, "link": link})
-    save_channels(chs)
+    await tg_save_channels(chs)
     await catalog(force=True)
     return chs[-1]
 
@@ -353,8 +480,9 @@ async def api_add_channel(request: Request):
 @app.delete("/api/channels/{key}")
 async def api_del_channel(key: str, request: Request):
     require_admin(request)
+    require_tg()
     chs = [c for c in load_channels() if c["key"] != key]
-    save_channels(chs)
+    await tg_save_channels(chs)
     await catalog(force=True)
     return {"ok": True}
 

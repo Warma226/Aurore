@@ -81,6 +81,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chl li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chl small{color:var(--mut)}
 .hint{color:var(--mut);font-size:14px}
+.tgbox{margin:12px 0;padding:14px 16px;border-radius:14px;background:rgba(70,194,203,.1);border:1px solid rgba(70,194,203,.35)}
+.tgbox p{margin:0 0 8px}.tgbox .field{margin:8px 0 0}
+.tgbox textarea{width:100%;height:90px;font:13px ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid var(--edge);background:#0b1013;color:var(--ink);overflow-wrap:anywhere}
+.ok{color:#7ee0a0;font-weight:600}
 .srch{max-width:1100px;margin:0 auto}
 .srch input{width:100%;font:600 clamp(20px,3vw,30px) Archivo,sans-serif;padding:16px 20px;border-radius:16px;border:1px solid var(--edge);background:#121a1f;color:var(--ink);margin-bottom:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
@@ -142,6 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div class="ov" id="detail" role="dialog" aria-modal="true" aria-label="Détails"><div class="box"><button class="x" data-close aria-label="Fermer">×</button><div id="dcontent"></div></div></div>
 <div class="ov" id="channels" role="dialog" aria-modal="true" aria-label="Chaînes"><div class="box pad"><button class="x" data-close aria-label="Fermer">×</button>
  <h2>Vos chaînes Telegram</h2>
+ <div id="tgbox" class="tgbox"></div>
  <p class="hint">Collez le lien d'une chaîne : https://t.me/nom, @nom, ou un lien d'invitation t.me/+… d'une chaîne privée dont votre compte est déjà membre.</p>
  <form class="field" id="addf"><input id="link" placeholder="https://t.me/ma_chaine" autocomplete="off" aria-label="Lien de la chaîne"><button class="btn pri" id="addb">Ajouter</button></form>
  <p class="err" id="err" role="alert"></p>
@@ -255,7 +260,19 @@ function openDetail(x){const inL=U().list.includes(x.id);
 
 /* chaînes */
 function renderCh(){const T=CH.filter(c=>!c.free);$('chl').innerHTML=T.length?T.map(c=>`<li><span><b>${esc(c.title)}</b><br><small>${esc(c.username?'@'+c.username:'Chaîne privée')} · ${ALL.filter(x=>x.channel===c.key).length} vidéos</small></span><button class="btn" data-del="${esc(c.key)}">Retirer</button></li>`).join(''):'<li><span class="hint">Aucune chaîne pour l’instant.</span></li>'}
-function openChannels(){$('err').textContent='';renderCh();open('channels');setTimeout(()=>$('link').focus(),50)}
+let TGS={};
+async function tgStatus(){try{TGS=await api('/api/admin/tg')}catch(e){TGS={}}tgRender()}
+function tgRender(step,data){const b=$('tgbox');$('addf').hidden=!TGS.connected;
+ if(!TGS.enabled){b.innerHTML='<p><b>Telegram pas encore configuré.</b></p><p class="hint">Dans les réglages de votre hébergeur (Render : onglet Environment), renseignez TG_API_ID et TG_API_HASH obtenus sur my.telegram.org, puis enregistrez. Le site redémarre tout seul. En attendant, les films libres sont déjà visibles.</p>';return}
+ if(step==='done'){b.innerHTML=`<p class="ok">Telegram connecté : ${esc(data.me)}</p><p class="hint">Dernière étape, pour que la connexion survive aux redémarrages de l’hébergeur : copiez ce code, puis dans Render, onglet Environment, collez-le dans TG_SESSION et enregistrez. Ne le partagez avec personne : il donne accès à votre compte.</p><textarea id="sess" readonly>${esc(data.session)}</textarea><div class="field"><button class="btn pri" id="cp">Copier</button></div>`;$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(data.session);toast('Copié')}catch(e){$('sess').select()}};return}
+ if(TGS.connected){b.innerHTML=`<p class="ok">Telegram connecté : ${esc(TGS.me)}</p>`;return}
+ if(step==='code'){b.innerHTML=`<p><b>Entrez le code reçu dans l’application Telegram.</b></p><form class="field" id="tgf"><input id="tgc" inputmode="numeric" placeholder="Code à 5 chiffres" autocomplete="one-time-code" aria-label="Code Telegram"><input id="tgp" type="password" placeholder="Mot de passe 2FA (si activé)" aria-label="Mot de passe de double authentification" ${data&&data.pw?'':'hidden'}><button class="btn pri">Valider</button></form><p class="err" id="tge"></p>`;
+  $('tgf').onsubmit=async e=>{e.preventDefault();$('tge').textContent='';try{const r=await api('/api/admin/tg/signin',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:$('tgc').value,password:$('tgp').value})});
+   if(r.needPassword){$('tgp').hidden=false;$('tgp').focus();$('tge').textContent='Votre compte a un mot de passe de double authentification : entrez-le.';return}
+   TGS.connected=true;TGS.me=r.me;tgRender('done',r);await load();renderCh()}catch(er){$('tge').textContent=er.message}};return}
+ b.innerHTML=`<p><b>Connectez votre compte Telegram</b></p><p class="hint">Une seule fois. Telegram vous enverra un code dans l’application.</p><form class="field" id="tgf"><input id="tgn" type="tel" placeholder="+226 70 00 00 00" autocomplete="tel" aria-label="Numéro de téléphone"><button class="btn pri">Recevoir le code</button></form><p class="err" id="tge"></p>`;
+ $('tgf').onsubmit=async e=>{e.preventDefault();$('tge').textContent='';try{await api('/api/admin/tg/code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone:$('tgn').value})});tgRender('code')}catch(er){$('tge').textContent=er.message}}}
+function openChannels(){$('err').textContent='';renderCh();open('channels');tgStatus()}
 $('addf').onsubmit=async e=>{e.preventDefault();const link=$('link').value.trim();if(!link)return;$('addb').disabled=true;$('addb').textContent='Ajout…';$('err').textContent='';
  try{const c=await api('/api/channels',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({link})});$('link').value='';await load();renderCh();toast(`« ${c.title} » ajoutée`)}catch(er){$('err').textContent=er.message}
  $('addb').disabled=false;$('addb').textContent='Ajouter'};

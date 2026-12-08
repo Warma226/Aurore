@@ -1,0 +1,20 @@
+# Déploiement gratuit en un clic sur Render (bouton « Deploy to Render » du README)
+services:
+  - type: web
+    name: aurore
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: TG_API_ID
+        sync: false
+      - key: TG_API_HASH
+        sync: false
+      - key: TG_SESSION
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATA_DIR
+        value: /tmp/aurore
